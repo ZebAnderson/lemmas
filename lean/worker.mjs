@@ -1,4 +1,4 @@
-// Only the app can see this Unix socket. No raw Lean endpoint.
+// The app uses a Unix socket or the private Cloudflare Container binding.
 import { createServer } from 'node:http';
 import { chmodSync, lstatSync, unlinkSync } from 'node:fs';
 import { lessons } from '../lib/proofs.mjs';
@@ -51,7 +51,8 @@ async function handler(req, res) {
 
 async function start() {
   await verifyVersion();
-  const previous = lstatSync(socket, { throwIfNoEntry: false });
+  const container = mode === '--container';
+  const previous = !container && lstatSync(socket, { throwIfNoEntry: false });
   if (previous) {
     if (!previous.isSocket()) throw new Error('Invalid socket path');
     unlinkSync(socket);
@@ -63,13 +64,14 @@ async function start() {
       headersTimeout: 3000,
       connectionsCheckingInterval: 1000,
       keepAliveTimeout: 1,
-      maxHeaderSize: 2048,
+      maxHeaderSize: container ? 8192 : 2048,
     },
     handler,
   );
   server.maxConnections = 8;
   server.maxRequestsPerSocket = 1;
   server.on('clientError', (_, conn) => conn.destroy());
+  if (container) return server.listen(8080, '0.0.0.0');
   server.listen(socket, () =>
     chmodSync(socket, process.env.LEMMAS_SHARED_SOCKET === '1' ? 0o660 : 0o600),
   );
@@ -86,6 +88,6 @@ if (mode === '--audit' || mode === '--audit-service') {
   }
   if (failed || lessons.length === 0) throw new Error('Lean replay gate did not pass');
   console.log(lessons.length + ' examples accepted by Lean');
-} else if (mode === undefined) {
+} else if (mode === undefined || mode === '--container') {
   await start();
 } else throw new Error('Unknown worker mode');

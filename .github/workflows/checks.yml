@@ -68,3 +68,34 @@ jobs:
           done
           test -S "$LEAN_SOCKET"
           node ops/acceptance.mjs
+
+  cloudflare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm --prefix cloudflare ci --ignore-scripts
+      - run: npm --prefix cloudflare test
+      - name: Test the private Lean service with the pilot CPU and memory limits
+        if: github.event_name != 'pull_request'
+        run: |
+          set -euo pipefail
+          docker build -f lean/Dockerfile -t lemmas-ci .
+          docker run --detach --name lean --publish 127.0.0.1:18080:8080 \
+            --memory 1g --memory-swap 1g --cpus .25 --cap-drop ALL \
+            --security-opt no-new-privileges --read-only lemmas-ci node lean/worker.mjs --container
+          trap 'docker logs lean; docker rm -f lean' EXIT
+          for i in {1..60}; do
+            if curl -s -o /dev/null http://127.0.0.1:18080/replay; then break; fi
+            sleep 1
+          done
+          cd cloudflare
+          node verify.mjs --real

@@ -8,7 +8,7 @@ Open the first lesson, choose `rfl`, and select **Check proof**. Both sides redu
 
 Each of the 32 stars opens a lesson. Follow a path through arithmetic, logic, parity, and divisibility. By the last lesson you can prove that a common divisor of two numbers also divides their sum. Then explain one of the steps to the next person.
 
-[Contribute](CONTRIBUTING.md) · [Architecture](docs/architecture.md) · [Verification](lean/README.md) · [Public receipts](docs/receipts.md) · [Deployment](docs/hosting.md) · [MIT license](LICENSE)
+[Contribute](CONTRIBUTING.md) · [Architecture](docs/architecture.md) · [Verification](lean/README.md) · [Public receipts](docs/receipts.md) · [Cloudflare](cloudflare/README.md) · [Self-hosting](docs/hosting.md) · [MIT license](LICENSE)
 
 ## Run locally
 

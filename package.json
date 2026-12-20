@@ -4,6 +4,7 @@
   "private": true,
   "description": "An open practice ladder and reviewed library of mathematical explanations.",
   "type": "module",
+  "imports": { "#engine": "./lib/engine.mjs" },
   "engines": {
     "node": ">=24.13.0 <25"
   },

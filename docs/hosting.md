@@ -4,9 +4,11 @@
 
 For self-contained practice, run `npm run offline` and publish only `dist/index.html` to a static host. External services cannot see proofs or synchronize progress in this mode. Test a new deployment at its actual origin because local storage belongs to a browser and origin.
 
-For a shared installation, use a persistent Linux host. This release expects one Node 24 process, one SQLite database on local disk, and an optional isolated Lean 4 process. Do not place the database or backup folder inside the web root. Do not serve the source tree as static files.
+For a shared installation on Cloudflare, follow the [Workers guide](../cloudflare/README.md). It uses SQLite-backed Durable Objects and a private Lean container. No separate server is required.
 
-## Run the full edition
+For self-hosting on Linux, use a persistent host. This release expects one Node 24 process, one SQLite database on local disk, and an optional isolated Lean 4 process. Do not place the database or backup folder inside the web root. Do not serve the source tree as static files.
+
+## Run the Linux edition
 
 1. Choose a dedicated hostname. Configure DNS to point to the VPS. With [Cloudflare DNS](https://developers.cloudflare.com/dns/proxy-status/), start with **DNS only**. The supplied Debian preflight compares the published addresses with the host's interfaces.
 2. Verify a recent recovery point, free disk space, and service ownership before installation. The packaged Debian installer checks for 4 GiB of working space on the target filesystem. Plan additional space for growth and backups.
@@ -20,4 +22,4 @@ For a shared installation, use a persistent Linux host. This release expects one
 
 The daily timer verifies a local restore. Add encrypted off-host backup copies, monitoring, a retention plan, and a tested rollback before a public launch. On Windows volumes that forbid hard links, the development backup tool reserves an exclusive filename and verifies the completed copy. A process interruption can leave an incomplete copy. Run `node ops/backup.mjs verify FILE` before use.
 
-The production check must use the real worker socket. A test double, a matching file checksum, or a practice score cannot certify deployment readiness.
+The Linux production check must use the real worker socket. A test double, a matching file checksum, or a practice score cannot certify deployment readiness.
