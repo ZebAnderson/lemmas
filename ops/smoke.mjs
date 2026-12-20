@@ -4,7 +4,9 @@ import { request as https } from 'node:https';
 import { randomUUID } from 'node:crypto';
 import assert from 'node:assert/strict';
 
-const external = process.argv[2];
+const [external, option] = process.argv.slice(2);
+assert.ok(!option || option === '--require-lean', 'Expected a site URL and optional --require-lean');
+const requireLean = option === '--require-lean';
 const origin = new URL(external || process.env.ORIGIN || 'http://127.0.0.1:31786');
 const local = origin.protocol === 'http:' && ['127.0.0.1', 'localhost'].includes(origin.hostname);
 assert.ok(local || origin.protocol === 'https:', 'Use an https origin or local development server');
@@ -30,6 +32,11 @@ function call(path, body, requestOrigin = origin.origin, expected = 200) {
         res.on('end', () => {
           try {
             assert.equal(res.statusCode, expected, path + ' HTTP ' + res.statusCode);
+            if (requireLean && (path === '/' || path === '/api/state')) {
+              assert.match(res.headers['content-security-policy'] ?? '', /frame-ancestors 'none'/);
+              assert.equal(res.headers['x-content-type-options'], 'nosniff');
+              if (path === '/api/state') assert.match(res.headers['cache-control'] ?? '', /no-store/);
+            }
             resolve(path === '/' ? text : JSON.parse(text));
           } catch (error) {
             reject(error);
@@ -43,9 +50,13 @@ function call(path, body, requestOrigin = origin.origin, expected = 200) {
 }
 const status = await call('/healthz');
 assert.ok(status.ok && status.lessons >= 25);
+if (requireLean) {
+  assert.equal(status.paused, false, 'Grading is paused');
+  assert.equal(status.leanConfigured, true, 'Lean replay is disabled');
+}
 assert.match(await call('/'), /lemmas/i);
 const board = await call('/api/state');
-assert.equal(board.user, null);
+assert.ok(board.user === null, 'Expected an anonymous session');
 assert.equal(board.lessons.length, status.lessons);
 const first = board.lessons.find((l) => l.id === 'one-plus-one');
 assert.ok(first?.version);
@@ -66,5 +77,6 @@ if (status.paused) {
   if (status.leanConfigured) assert.equal(pass.replay.status, 'passed');
   const fail = await call('/api/attempt', attempt('sorry'));
   assert.equal(fail.result.ok, false);
+  assert.equal(fail.earned, 0);
 }
 console.log('Guest checks passed for', origin.host, JSON.stringify(status));

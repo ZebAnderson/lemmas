@@ -36,6 +36,12 @@ The last command bundles the Worker without publishing it and runs the productio
 4. Set `ADMIN_INVITE` to a secret generated from 32 random bytes or its `sha256:` digest. Only the first successful claim can become steward. Use a different random `INVITE` for a private cohort. Omitting `INVITE` permits public membership. Omit `ADMIN_INVITE` to disable new steward claims. Save the steward recovery code privately and remove the bootstrap secret after claiming it.
 5. Add the hostname as a [Worker Custom Domain](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/). Confirm HTTPS and certificate issuance. From the repository root run `node ops/smoke.mjs https://your-hostname`. Confirm guest rejection, valid Lean replay, authenticated progress, publication, and an independent review on a disposable deployment before opening registration. Setting `PAUSED=1` suspends grading and contribution changes. It does not disable account actions.
 
+## Check the public pilot after a release
+
+Once Cloudflare shows the intended version serving traffic, a maintainer can run [Check the live site](https://github.com/ZebAnderson/lemmas/actions/workflows/live.yml) on `main`. It checks response headers, reads the guest catalog, confirms a cross-origin submission is refused, and verifies that a valid proof and an invalid proof earn no guest credit. Grading must be open and Lean replay must be enabled. A cached positive replay can satisfy this check. To exercise the compiler after a change, also try a new valid proof in the browser.
+
+The workflow uses no deployment credentials, creates no accounts, and never runs on a push or pull request. For a separate installation, run `node ops/smoke.mjs https://your-hostname --require-lean` from a trusted client.
+
 ## Recovery and scale
 
 Keep the Worker name, class names, migration history, and object key `atlas-v1` stable. Deploy additive migrations. A Worker version rollback does not revert the database. Cloudflare provides [30-day point-in-time recovery](https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/) for SQLite-backed objects. It is tied to the namespace. Deleting the namespace or account is outside that recovery plan.
