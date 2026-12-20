@@ -4,24 +4,10 @@ import { resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 import { hash } from './lib/practice.mjs';
+import { files } from './lib/assets.mjs';
 import { createApi } from './lib/api.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
-const files = {
-  '/projects.js': 'text/javascript; charset=utf-8',
-  '/theme.js': 'text/javascript; charset=utf-8',
-  '/': 'text/html; charset=utf-8',
-  '/style.css': 'text/css; charset=utf-8',
-  '/app.js': 'text/javascript; charset=utf-8',
-  '/icon.svg': 'image/svg+xml',
-  '/orbit.svg': 'image/svg+xml',
-  '/Regular.woff': 'font/woff',
-  '/Regular_Italic.woff': 'font/woff',
-  '/OFL.txt': 'text/plain; charset=utf-8',
-  '/Question.ttf': 'font/ttf',
-  '/Question-Italic.ttf': 'font/ttf',
-  '/SourceSerif4-OFL.txt': 'text/plain; charset=utf-8',
-};
 // A deployment restarts this process, so each public asset can be read and
 // fingerprinted once. Account data never passes through this allowlist.
 const assets = new Map(

@@ -4,7 +4,7 @@
 
 You know that **1 + 1 = 2**. Can you prove it?
 
-Open the first lesson, choose `rfl`, and select **Check proof**. Both sides reduce to the same natural number. That one step is enough. Select **Inspect the check** to see the exact statement, your proof, and which checker ran.
+[Open Lemmas](https://lemmas.io/) or [run it locally](#run-locally). In the first lesson, choose `rfl` and select **Check proof**. Both sides reduce to the same natural number. That one step is enough. Select **Inspect the check** to see the exact statement, your proof, and which checker ran.
 
 Each of the 32 stars opens a lesson. Follow a path through arithmetic, logic, parity, and divisibility. By the last lesson you can prove that a common divisor of two numbers also divides their sum. Then explain one of the steps to the next person.
 
@@ -53,7 +53,7 @@ Personal XP counts a first completion once. Reviewed explanations earn 20 public
 
 ## Project status
 
-Lemmas is an invited learning pilot. The curriculum and review workflows are runnable today. A public research competition needs a maintainer, partner tasks, independent verification review, and operational safeguards. See the [release scope](docs/scope.md) for the current boundary.
+Lemmas is a learning pilot. Operators can open registration or require an invitation. The curriculum and review workflows are runnable today. A public research competition needs a maintainer, partner tasks, independent verification review, and operational safeguards. See the [release scope](docs/scope.md) for the current boundary.
 
 ## License and attribution
 

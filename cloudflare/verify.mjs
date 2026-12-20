@@ -186,6 +186,8 @@ try {
   assert.equal(verifyReceipt(receipt, checkpoint.root), checkpoint.root);
   const key = (await api('/api/key', { action: 'issue' }, author.session)).key;
   await api('/api/community', null, null, 403, { Authorization: 'Bearer ' + key });
+  const atlas = await mf.getDurableObjectNamespace('ATLAS');
+  await atlas.get(atlas.idFromName('atlas-v1')).maintain();
   // Force a fresh isolate with only durable state surviving.
   await mf.dispose();
   mf = runtime();

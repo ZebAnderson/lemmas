@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { assertReleasePath } from './release-path.mjs';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -20,11 +21,7 @@ for (const entry of entries) {
   const info = /^(100644|100755) blob ([a-f0-9]+)\t([\w./-]+)$/.exec(entry);
   if (!info) throw Error('Unsupported object in release');
   const [, mode, oid, name] = info;
-  if (
-    name.split('/').some((part) => ['', '.', '..', 'data', 'node_modules', 'backups'].includes(part)) ||
-    /(^|\/)\.env|\.(sqlite\w*|pem|log|key|code|db|bak)$/i.test(name)
-  )
-    throw Error('Review excluded path ' + name);
+  assertReleasePath(name);
   const content = git('cat-file', 'blob', oid);
   const path = join(folder, name);
   mkdirSync(dirname(path), { recursive: true });

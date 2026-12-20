@@ -10,6 +10,8 @@ Start by playing through **One plus one** and **Build a new quotient**. Notice w
 4. Run `npm run format` and the tests again. Check both reading modes on desktop and a narrow phone viewport for visual changes.
 5. Explain what changed, why it matters for a learner, and what you tested. Disclose meaningful AI assistance. Use reproducible examples without private records.
 
+For Cloudflare changes, run `npm --prefix cloudflare ci --ignore-scripts` and `npm --prefix cloudflare test` from the repository root. The tests run locally without cloud credentials. Put new browser assets in `public/` and register them in [the shared asset list](lib/assets.mjs). Include applicable licenses.
+
 ## Improve a lesson
 
 The curriculum lives in [lib/pcourse.mjs](lib/pcourse.mjs). Each lesson has a stable ID, natural-language goal, hints, allowed tactics, prerequisites, and a worked example. Use prerequisites to guide learning. A proof may use a named rule without using a previous exercise as a theorem.

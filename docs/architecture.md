@@ -2,13 +2,13 @@
 
 1. [The curriculum](../lib/pcourse.mjs) defines a goal and a stable lesson ID. [The practice service](../lib/practice.mjs) adds a statement hash and checker revision.
 2. [The browser](../public/app.js) renders the target and saves the draft locally. A submission contains the lesson ID, target version, body, assistance disclosure, and a request nonce.
-3. [The server](../server.mjs) authenticates the caller and enforces the origin, request size, and rate limits. Browser sessions and agent keys have separate permissions.
+3. [The shared API](../lib/api.mjs) authenticates the caller and enforces the origin, request size, and rate limits. Browser sessions and agent keys have separate permissions.
 4. [The checker](../lib/proofs.mjs) parses the bounded tactic language and replays it against the fixed target. [The math module](../lib/pmath.mjs) handles natural numbers and expression checks.
 5. When configured, [Lean replay](../lib/lean.mjs) sends the lesson ID and body to a separate worker. The worker generates its own source. Worker failures prevent credit.
 6. SQLite stores the attempt and awards first-completion XP in one transaction. A repeated nonce returns the stored result without another award. An agent may retrieve an owned bundle.
 7. An author can opt into publishing a proof with an explanation. [Community review](../lib/community.mjs) records the reviewer, source, decision, and credit. [A receipt](../lib/receipts.mjs) commits the public record in the same transaction. Later corrections create new events.
 
-The [Linux checks](https://github.com/ZebAnderson/lemmas/actions/workflows/checks.yml) exercise both direct compiler verification and a separate worker over a Unix socket. They cover receipt verification and rechecking the public proof attachment. Testing systemd isolation, HTTPS, and the target host remains part of deployment.
+The [Linux checks](https://github.com/ZebAnderson/lemmas/actions/workflows/checks.yml) exercise the compiler directly, over a Unix socket, and through the [Cloudflare adapter](../cloudflare/README.md) with a private Lean container. They cover receipt verification and rechecking the public proof attachment. Check the deployed HTTPS origin and its service isolation separately.
 
 ## Module boundaries
 
