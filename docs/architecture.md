@@ -8,6 +8,8 @@
 6. SQLite stores the attempt and awards first-completion XP in one transaction. A repeated nonce returns the stored result without another award. An agent may retrieve an owned bundle.
 7. An author can opt into publishing a proof with an explanation. [Community review](../lib/community.mjs) records the reviewer, source, decision, and credit. [A receipt](../lib/receipts.mjs) commits the public record in the same transaction. Later corrections create new events.
 
+The [Linux checks](https://github.com/ZebAnderson/lemmas/actions/workflows/checks.yml) exercise both direct compiler verification and a separate worker over a Unix socket. They cover receipt verification and rechecking the public proof attachment. Testing systemd isolation, HTTPS, and the target host remains part of deployment.
+
 ## Module boundaries
 
 | Concern | Entry point | Important invariant |

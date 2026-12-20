@@ -3,6 +3,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { createApp } from '../server.mjs';
 import { runOne, verifyVersion } from '../lean/runner.mjs';
 import { hash } from '../lib/practice.mjs';
+import { verifyReceipt } from '../lib/receipts.mjs';
 import { verifyRecord } from './replay.mjs';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
@@ -110,6 +111,11 @@ try {
     { id, decision: 'accept', independent: true, reason: 'Test of a reviewed explanation.' },
     reviewer,
   );
+  const receipt = (await api('/api/receipt/' + id)).result;
+  const checkpoint = (await api('/api/checkpoint/' + receipt.day)).result;
+  assert.equal(verifyReceipt(receipt, checkpoint.root), checkpoint.root);
+  assert.equal(receipt.record.proof.replay.status, 'passed');
+  assert.equal(hash(verifyRecord(receipt.record)), receipt.record.proof.replay.sha256);
   assert.equal(db.prepare('select count(*) as n from completions').get().n, 32);
   console.log(
     JSON.stringify({
@@ -119,6 +125,7 @@ try {
       proofDownloads: lessons.length,
       duplicateCredit: 0,
       review: 'accepted',
+      receipt: 'verified against local checkpoint',
       integrity: db.prepare('PRAGMA integrity_check').get().integrity_check,
     }),
   );

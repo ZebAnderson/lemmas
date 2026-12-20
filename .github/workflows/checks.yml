@@ -51,3 +51,20 @@ jobs:
           mkdir "$RUNNER_TEMP/lean"
           node ops/prepare-lean.mjs "$RUNNER_TEMP/lean"
           node ops/acceptance.mjs --audit "$RUNNER_TEMP/lean/bin/lean"
+      - name: Repeat acceptance through the actual Unix socket
+        run: |
+          set -euo pipefail
+          test ! -e /opt/lean
+          sudo ln -s "$RUNNER_TEMP/lean" /opt/lean
+          sudo install -d -m 0700 -o "$(id -un)" /run/lemmas-lean
+          node lean/worker.mjs &
+          worker=$!
+          trap 'kill "$worker" || true' EXIT
+          export LEAN_SOCKET=/run/lemmas-lean/replay.sock
+          for i in {1..100}; do
+            [ -S "$LEAN_SOCKET" ] && break
+            kill -0 "$worker"
+            sleep .1
+          done
+          test -S "$LEAN_SOCKET"
+          node ops/acceptance.mjs
