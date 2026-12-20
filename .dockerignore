@@ -1,0 +1,15 @@
+**
+!package.json
+!server.mjs
+!lib/
+!lib/*.mjs
+!public/
+!public/**
+!ops/
+!ops/backup.mjs
+!ops/smoke.mjs
+!lean/
+!lean/*.mjs
+!lean/lean-toolchain
+!lean/Dockerfile
+!Dockerfile

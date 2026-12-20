@@ -1,0 +1,9 @@
+**
+!lib/
+!lib/lean.mjs
+!lib/proofs.mjs
+!lib/pcourse.mjs
+!lib/pmath.mjs
+!lean/
+!lean/lean-toolchain
+!lean/*.mjs

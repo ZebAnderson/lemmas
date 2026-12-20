@@ -1,0 +1,41 @@
+[Unit]
+Description=Lemmas practice and community service
+After=lemmas-lean.service
+Wants=lemmas-lean.service
+
+[Service]
+User=lemmas-web
+Group=lemmas-web
+SupplementaryGroups=lemmas-ipc
+WorkingDirectory=/opt/lemmas/app
+StateDirectory=lemmas
+StateDirectoryMode=0700
+Environment=NODE_ENV=production HOST=127.0.0.1 PORT=31786 DATA_DIR=/var/lib/lemmas TRUST_PROXY=1 LEAN_SOCKET=/run/lemmas-lean/replay.sock
+EnvironmentFile=/etc/lemmas/site.env
+ExecStart=/opt/lemmas/node server.mjs
+Restart=on-failure
+RestartSec=5
+UMask=0077
+RestrictAddressFamilies=AF_UNIX AF_INET
+IPAddressDeny=any
+IPAddressAllow=localhost
+ProtectSystem=strict
+ProtectHome=true
+PrivateDevices=true
+PrivateTmp=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+ProtectProc=invisible
+NoNewPrivileges=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+CapabilityBoundingSet=
+MemoryMax=512M
+CPUQuota=40%
+TasksMax=48
+LimitCORE=0
+Nice=5
+
+[Install]
+WantedBy=multi-user.target

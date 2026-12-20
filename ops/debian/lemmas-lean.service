@@ -1,0 +1,38 @@
+[Unit]
+Description=Lemmas isolated Lean proof verifier
+After=local-fs.target
+
+[Service]
+User=lemmas-check
+Group=lemmas-ipc
+UMask=0077
+WorkingDirectory=/opt/lemmas/app
+RuntimeDirectory=lemmas-lean
+RuntimeDirectoryMode=0750
+Environment=LEMMAS_NATIVE=1 LEMMAS_SHARED_SOCKET=1
+ExecStart=/opt/lemmas/node lean/worker.mjs
+Restart=on-failure
+RestartSec=5
+PrivateNetwork=true
+RestrictAddressFamilies=AF_UNIX
+InaccessiblePaths=-/var/lib/lemmas -/var/backups/lemmas -/etc/lemmas
+ProtectSystem=strict
+ProtectHome=true
+PrivateDevices=true
+PrivateTmp=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+ProtectProc=invisible
+NoNewPrivileges=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+CapabilityBoundingSet=
+MemoryMax=1G
+CPUQuota=65%
+TasksMax=48
+LimitCORE=0
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

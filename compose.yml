@@ -1,0 +1,38 @@
+name: lemmas
+services:
+  app:
+    build: .
+    image: lemmas-local-app:current
+    pull_policy: never
+    init: true
+    user: "1000:1000"
+    read_only: true
+    restart: unless-stopped
+    stop_grace_period: 30s
+    environment:
+      ORIGIN: https://${LEMMAS_DOMAIN:?Set LEMMAS_DOMAIN}
+      TRUST_PROXY: "1"
+      ADMIN_INVITE: ${ADMIN_INVITE:-}
+      INVITE: ${INVITE:-}
+      PAUSED: ${PAUSED:-0}
+    volumes:
+      - data:/data
+    ports:
+      - "127.0.0.1:31786:3000"
+    networks: [private]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=32m
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    pids_limit: 100
+    mem_limit: 512m
+    cpus: 1.0
+    logging:
+      driver: local
+      options: {max-size: "5m", max-file: "3"}
+networks:
+  private:
+    driver: bridge
+volumes:
+  data:
+    name: ${LEMMAS_VOLUME:-lemmas_data}

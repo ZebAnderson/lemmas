@@ -1,0 +1,211 @@
+{
+  "compiler": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "release": {
+    "url": "https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst",
+    "digest": "sha256:2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb"
+  },
+  "scope": "Direct compilation of packaged examples. Container and Unix-socket integration still require deployment verification.",
+  "results": [
+    {
+      "id": "one-plus-one",
+      "sha256": "0c462c47ecb27f5461aa559de89cf10e3d01643fcfdb1f06021e7824895c73e7",
+      "status": "passed",
+      "axioms": []
+    },
+    {
+      "id": "add-zero",
+      "sha256": "38d811efdb1bd1d60e797c9ebdb03d470be1d6a99328b443bd389719eb87c01a",
+      "status": "passed",
+      "axioms": []
+    },
+    {
+      "id": "zero-on-the-left",
+      "sha256": "7b56d98b0883e639a4383790fe3b28b35a2030b2501902b017d369b8bcf42bde",
+      "status": "passed",
+      "axioms": []
+    },
+    {
+      "id": "swap-addends",
+      "sha256": "592ae4c46ed0971ad0e5f20186e695f52dff1266ec0d61a6efb24d00be421572",
+      "status": "passed",
+      "axioms": []
+    },
+    {
+      "id": "regroup-addends",
+      "sha256": "ed03dbd01a573b635736aea86a2d1a54719d7cf64793ff7dfe9fb6a937c3154b",
+      "status": "passed",
+      "axioms": []
+    },
+    {
+      "id": "swap-inside-a-sum",
+      "sha256": "f6187f34a7a94a671d2a443c3f8d544d7973519e313c29fe132cab80b70e7516",
+      "status": "passed",
+      "axioms": []
+    },
+    {
+      "id": "double-a-number",
+      "sha256": "b1d5913d01ae3e60d0d8c820f1c7a54c6a013f7ed7320b0d5511c128397d16a6",
+      "status": "passed",
+      "axioms": []
+    },
+    {
+      "id": "distribute-and-swap",
+      "sha256": "2716ed23392250444dd488d2f099b7e3d521013bded41ad2764b0e1efb6c42ab",
+      "status": "passed",
+      "axioms": []
+    },
+    {
+      "id": "use-a-premise",
+      "sha256": "21ee6a489f4a6f6f51f737460e71b586386d196b4fb0f0a630ff3cd9a1317273",
+      "status": "passed",
+      "axioms": []
+    },
+    {
+      "id": "first-of-two",
+      "sha256": "c34ca42b57e8f89e350c8b4c3456cce0717200c134d365559a924418d80f0f7e",
+      "status": "passed",
+      "axioms": []
+    },
+    {
+      "id": "choose-a-side",
+      "sha256": "feaf9f03dbdddd2ed33229235faef64528a6b3c1cc0f84fd049be03a5f257286",
+      "status": "passed",
+      "axioms": []
+    },
+    {
+      "id": "pair-the-facts",
+      "sha256": "2b0d484df01f09e6ef3235d09bb33258114bbda3c3aae65db96eae9cd94558ef",
+      "status": "passed",
+      "axioms": []
+    },
+    {
+      "id": "reverse-a-pair",
+      "sha256": "f19487aa4ac540ec8a64b2e3877323f592e25e6f9a21dd41fb2e9ff7760491e9",
+      "status": "passed",
+      "axioms": []
+    },
+    {
+      "id": "apply-a-rule",
+      "sha256": "e2528b4bb389edff9f83d0292a9e38ea22de6745b2fc718411f89bef3a5ac0bd",
+      "status": "passed",
+      "axioms": []
+    },
+    {
+      "id": "chain-two-rules",
+      "sha256": "636c26a2624771fe410d0dfad0eff7f5b9dfa7f6d7bd4b21e9c9fdacbe661ba0",
+      "status": "passed",
+      "axioms": []
+    },
+    {
+      "id": "both-directions",
+      "sha256": "8fb02612965c43a206c2703116fffb0c27f825a030a9ab71be4b9cd2bdc83aa0",
+      "status": "passed",
+      "axioms": []
+    },
+    {
+      "id": "eight-is-even",
+      "sha256": "32b04d260a6651871417c16fcb87081493c4a7f1da7821cd3d9dd744eeb2b8a0",
+      "status": "passed",
+      "axioms": []
+    },
+    {
+      "id": "eleven-is-odd",
+      "sha256": "e794359b406870f7079e0dc7bbec68426c9783da97d4c199ee96e94d88a021de",
+      "status": "passed",
+      "axioms": []
+    },
+    {
+      "id": "a-sum-of-twins",
+      "sha256": "a344b5953828732220dd26324b93c1d471ec703dd3c5c2369aa455cd516b0317",
+      "status": "passed",
+      "axioms": []
+    },
+    {
+      "id": "one-past-a-double",
+      "sha256": "dc4f609611b00bc750963d8a1a40dcd420c9671a74230d3c4921ee7f71189382",
+      "status": "passed",
+      "axioms": []
+    },
+    {
+      "id": "even-plus-even",
+      "sha256": "f49e482f687ae4b67b21c63704d96e3fb29abd703040f568250371feff8d82db",
+      "status": "passed",
+      "axioms": []
+    },
+    {
+      "id": "even-plus-odd",
+      "sha256": "003f3fefbc5f8cab1df5e1076ba886d0eeccb98f688949ac017ad65e5553b88c",
+      "status": "passed",
+      "axioms": []
+    },
+    {
+      "id": "even-times-anything",
+      "sha256": "132f808311c6db37f88b02d636ed181e0952f6ea4e5a2c28674bce09569119f6",
+      "status": "passed",
+      "axioms": [
+        "propext"
+      ]
+    },
+    {
+      "id": "odd-plus-odd",
+      "sha256": "dcd94ab59c1fd02ab4232dbbc4b706eeb9eee59fa00925e1ac2ca88b37875744",
+      "status": "passed",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    {
+      "id": "three-divides-twelve",
+      "sha256": "5029b8066f8923594b5797f2ea2798d3be0ca062962f009e266ad69cb947b0b5",
+      "status": "passed",
+      "axioms": []
+    },
+    {
+      "id": "divide-zero",
+      "sha256": "66b7bad882f9a06cc847ab9c9b47c11cf58228e376b01b55f5f46c589d2ed317",
+      "status": "passed",
+      "axioms": []
+    },
+    {
+      "id": "self-divisor",
+      "sha256": "67d737cb304ade09d80b67bb80110beca710fb1960cc68ce8c57cad634bc373b",
+      "status": "passed",
+      "axioms": []
+    },
+    {
+      "id": "factor-on-the-right",
+      "sha256": "d1822566c563cf2ae96058c27ed2ad033b8c5d0e7290da8483704dd408620948",
+      "status": "passed",
+      "axioms": []
+    },
+    {
+      "id": "middle-factor",
+      "sha256": "8896a057a9b59075e89deda201c6f7a631dd4f23e24653542e3967128b628d81",
+      "status": "passed",
+      "axioms": [
+        "propext"
+      ]
+    },
+    {
+      "id": "common-factor",
+      "sha256": "279704e34f60491ce4f41aac8990085b89ca4b8d60ebae8ac0bb143b6d68d925",
+      "status": "passed",
+      "axioms": []
+    },
+    {
+      "id": "multiply-a-multiple",
+      "sha256": "23fee6a6a517663f680c057353ebf5783d9160fe25ca75b23e762ff0d1aa4335",
+      "status": "passed",
+      "axioms": [
+        "propext"
+      ]
+    },
+    {
+      "id": "sum-of-multiples",
+      "sha256": "57c4911ca54fa3510e3f0845bea696c6d9f631a89fad44e8246b512e9b7c2f27",
+      "status": "passed",
+      "axioms": []
+    }
+  ]
+}

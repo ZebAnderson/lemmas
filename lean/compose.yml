@@ -1,0 +1,47 @@
+# Apply after the base compose file. No host paths, published ports or network.
+services:
+  app:
+    depends_on:
+      lean:
+        condition: service_healthy
+    environment:
+      LEAN_SOCKET: /run/lemmas-lean/replay.sock
+    volumes:
+      - type: volume
+        source: lean-ipc
+        target: /run/lemmas-lean
+        read_only: true
+        volume:
+          nocopy: true
+  lean:
+    image: lemmas-local-lean:current
+    pull_policy: never
+    build:
+      context: .
+      dockerfile: lean/Dockerfile
+    restart: unless-stopped
+    user: "1000:1000"
+    init: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    network_mode: none
+    mem_limit: 1g
+    memswap_limit: 1g
+    cpus: 1.0
+    pids_limit: 48
+    ulimits:
+      core: 0
+    volumes:
+      - lean-ipc:/run/lemmas-lean
+    healthcheck:
+      test: ["CMD", "node", "-e", "const s=require('node:net').connect('/run/lemmas-lean/replay.sock',()=>s.destroy()); s.on('error',()=>process.exit(1))"]
+      start_period: 5s
+      interval: 30s
+      timeout: 4s
+      retries: 3
+    logging:
+      driver: json-file
+      options: { max-size: "1m", max-file: "2" }
+volumes:
+  lean-ipc:

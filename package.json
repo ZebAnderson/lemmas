@@ -1,0 +1,28 @@
+{
+  "name": "lemmas",
+  "version": "0.2.0",
+  "private": true,
+  "description": "An open practice ladder and reviewed library of mathematical explanations.",
+  "type": "module",
+  "engines": {
+    "node": ">=24.13.0 <25"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test --test-concurrency=1 \"test/*.test.mjs\" \"ops/*.test.mjs\"",
+    "backup": "node ops/backup.mjs",
+    "offline": "node ops/offline.mjs dist/index.html",
+    "format": "prettier --write \"**/*.{mjs,js,css,html}\"",
+    "format:check": "prettier --check \"**/*.{mjs,js,css,html}\"",
+    "draw": "node ops/draw.mjs",
+    "release": "node ops/release.mjs"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ZebAnderson/lemmas.git"
+  },
+  "devDependencies": {
+    "prettier": "3.7.4"
+  }
+}

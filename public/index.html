@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Lemmas · The proof atlas</title>
+    <meta
+      name="description"
+      content="Write your first mathematical proof. Explore a connected library of exercises, check each step and help someone understand what comes next."
+    />
+    <meta name="theme-color" content="#0b1927" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <script src="/theme.js"></script>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <header>
+      <div class="wrap mast">
+        <a href="#/" class="logo"><img src="/icon.svg" width="36" height="36" alt="" />Lemmas</a>
+        <nav id="primary" aria-label="Primary"></nav>
+        <div class="accountTools">
+          <button id="appearance" type="button" aria-label="Switch to light mode">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <g class="sun">
+                <circle cx="12" cy="12" r="4.4" />
+                <path
+                  d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.3 2.3M17.7 17.7 20 20M4 20l2.3-2.3M17.7 6.3 20 4"
+                />
+              </g>
+              <path class="moon" d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z" />
+            </svg>
+          </button>
+          <div id="identity"></div>
+          <button
+            id="menu"
+            aria-label="Navigation menu"
+            type="button"
+            aria-controls="primary"
+            aria-expanded="false"
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M3 6H21 M3 12H21 M3 18H21" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" tabindex="-1" id="content">
+      <p class="empty">Opening the proof ladder…</p>
+      <noscript>Enable JavaScript to use the proof editor.</noscript>
+    </main>
+    <footer class="wrap">
+      <span>Lemmas &nbsp; / &nbsp; The proof atlas</span><a href="#/guide">How it works</a
+      ><a href="#/api">Agent API</a><a href="#/privacy">Privacy</a>
+    </footer>
+    <dialog aria-labelledby="dt"></dialog>
+    <div id="toast" role="status"></div>
+  </body>
+</html>

@@ -1,0 +1,23 @@
+[Unit]
+Description=Make and test an online Lemmas database backup
+After=lemmas-web.service
+
+[Service]
+Type=oneshot
+User=lemmas-web
+Group=lemmas-web
+WorkingDirectory=/opt/lemmas/app
+Environment=DATA_DIR=/var/lib/lemmas
+UMask=0077
+ExecStart=/opt/lemmas/node ops/debian/daily.mjs
+ReadWritePaths=/var/backups/lemmas /var/lib/lemmas
+PrivateNetwork=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateDevices=true
+PrivateTmp=true
+NoNewPrivileges=true
+CapabilityBoundingSet=
+MemoryMax=384M
+CPUQuota=25%
+Nice=15

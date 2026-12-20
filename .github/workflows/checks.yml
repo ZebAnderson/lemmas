@@ -1,0 +1,53 @@
+name: Check Lemmas
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - run: npm run format:check
+      - run: npm test
+      - run: npm run offline
+      - name: Verify artwork is reproducible
+        run: npm run draw && git diff --exit-code -- docs/atlas.svg public/orbit.svg
+      - name: Check the release without development dependencies
+        run: |
+          release=$(node ops/release.mjs)
+          cd "$release"
+          sha256sum -c --quiet SHA256SUMS
+          node --test --test-concurrency=1
+
+  lean:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Verify the pinned compiler and run all lessons through the API
+        run: |
+          mkdir "$RUNNER_TEMP/lean"
+          node ops/prepare-lean.mjs "$RUNNER_TEMP/lean"
+          node ops/acceptance.mjs --audit "$RUNNER_TEMP/lean/bin/lean"
