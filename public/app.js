@@ -146,8 +146,7 @@ function navigation() {
         `<a href="#/${u}" ${m.includes(tab) ? 'class="active" aria-current="page"' : ''}>${n}</a>`,
     )
     .join('');
-  $('nav').innerHTML +=
-    '<a href="https://github.com/ZebAnderson/lemmas/pull/1">Research (GitHub)</a>';
+  $('nav').innerHTML += '<a href="https://github.com/ZebAnderson/lemmas/pull/1">Research (GitHub)</a>';
   $('#identity').innerHTML = S.user
     ? go(
         'me',
