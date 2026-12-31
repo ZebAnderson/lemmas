@@ -110,6 +110,7 @@ test('public assets revalidate without sending bytes and private responses never
   for (const path of [
     '/',
     '/app.js',
+    '/probability.js',
     '/projects.js',
     '/style.css',
     '/theme.js',

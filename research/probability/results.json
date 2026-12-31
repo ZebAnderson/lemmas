@@ -1,0 +1,762 @@
+{
+  "exhaustive": [
+    {
+      "n": 3,
+      "q": 6,
+      "numerators": [
+        2,
+        3,
+        4,
+        6
+      ],
+      "graphs": 15625,
+      "subsetPairs": 531441,
+      "queries": 89250,
+      "proofsBySize": [
+        15625,
+        30000,
+        28000
+      ],
+      "unresolved": 15625,
+      "vertexChecks": 15625
+    },
+    {
+      "n": 4,
+      "q": 2,
+      "numerators": [
+        1,
+        2
+      ],
+      "graphs": 531441,
+      "subsetPairs": 244140625,
+      "queries": 3993462,
+      "proofsBySize": [
+        531441,
+        1023516,
+        997272,
+        909792
+      ],
+      "unresolved": 531441,
+      "vertexChecks": 0
+    }
+  ],
+  "synthetic": {
+    "seed": 1996709,
+    "replicates": 128,
+    "denominators": [
+      2,
+      8,
+      32
+    ],
+    "totals": {
+      "indexPassEdges": 860160,
+      "proved": {
+        "cases": 1780,
+        "inputEdges": 2420608,
+        "fullTreeEdges": 446668,
+        "fullScanned": 2420608,
+        "replayEdges": 31671,
+        "settled": 33451,
+        "scanned": 138882,
+        "pops": 34097,
+        "pushes": 108482,
+        "minimumExtraScanned": 36280
+      },
+      "unresolved": {
+        "cases": 524,
+        "inputEdges": 159872,
+        "fullTreeEdges": 67124,
+        "fullScanned": 159872,
+        "replayEdges": 67124,
+        "settled": 67648,
+        "scanned": 159872,
+        "pops": 77264,
+        "pushes": 77264,
+        "minimumExtraScanned": 159872
+      },
+      "reverseOnProved": {
+        "edges": 43168,
+        "branchVisits": 879038,
+        "longer": 631,
+        "maxExcess": 180
+      }
+    },
+    "controls": {
+      "orderedDeletionEdges": 31671,
+      "cutoffRows": 17513,
+      "lengthRows": 15897,
+      "lengthEntries": 32604,
+      "fewerRows": 492,
+      "zeroRows": 1230,
+      "cutoffRowsWithSizeCheck": 17042,
+      "fewerAfterSizeCheck": 234,
+      "precedingRows": 16618,
+      "fewerThanPreceding": 161,
+      "sharedRows": 15446,
+      "perThreshold": {
+        "2": {
+          "cases": 768,
+          "zero": 673,
+          "cutoff": 214,
+          "preceding": 153,
+          "length": 121,
+          "improved": 24
+        },
+        "8": {
+          "cases": 701,
+          "zero": 338,
+          "cutoff": 6308,
+          "preceding": 6055,
+          "length": 5563,
+          "improved": 114
+        },
+        "32": {
+          "cases": 311,
+          "zero": 219,
+          "cutoff": 10520,
+          "preceding": 10410,
+          "length": 10213,
+          "improved": 23
+        }
+      }
+    },
+    "groups": [
+      {
+        "n": 32,
+        "degree": 2,
+        "indexPassEdges": 8192,
+        "rows": [
+          {
+            "d": 2,
+            "proved": {
+              "cases": 128,
+              "inputEdges": 8192,
+              "fullTreeEdges": 3968,
+              "fullScanned": 8192,
+              "replayEdges": 315,
+              "settled": 443,
+              "scanned": 630,
+              "pops": 443,
+              "pushes": 732,
+              "minimumExtraScanned": 406
+            },
+            "unresolved": {
+              "cases": 0,
+              "inputEdges": 0,
+              "fullTreeEdges": 0,
+              "fullScanned": 0,
+              "replayEdges": 0,
+              "settled": 0,
+              "scanned": 0,
+              "pops": 0,
+              "pushes": 0,
+              "minimumExtraScanned": 0
+            },
+            "reverseOnProved": {
+              "edges": 353,
+              "branchVisits": 6396,
+              "longer": 23,
+              "maxExcess": 5
+            }
+          },
+          {
+            "d": 8,
+            "proved": {
+              "cases": 70,
+              "inputEdges": 4480,
+              "fullTreeEdges": 2170,
+              "fullScanned": 4480,
+              "replayEdges": 1194,
+              "settled": 1264,
+              "scanned": 2388,
+              "pops": 1309,
+              "pushes": 1746,
+              "minimumExtraScanned": 2168
+            },
+            "unresolved": {
+              "cases": 58,
+              "inputEdges": 3712,
+              "fullTreeEdges": 1798,
+              "fullScanned": 3712,
+              "replayEdges": 1798,
+              "settled": 1856,
+              "scanned": 3712,
+              "pops": 2045,
+              "pushes": 2045,
+              "minimumExtraScanned": 3712
+            },
+            "reverseOnProved": {
+              "edges": 1338,
+              "branchVisits": 8103,
+              "longer": 61,
+              "maxExcess": 7
+            }
+          },
+          {
+            "d": 32,
+            "proved": {
+              "cases": 0,
+              "inputEdges": 0,
+              "fullTreeEdges": 0,
+              "fullScanned": 0,
+              "replayEdges": 0,
+              "settled": 0,
+              "scanned": 0,
+              "pops": 0,
+              "pushes": 0,
+              "minimumExtraScanned": 0
+            },
+            "unresolved": {
+              "cases": 128,
+              "inputEdges": 8192,
+              "fullTreeEdges": 3968,
+              "fullScanned": 8192,
+              "replayEdges": 3968,
+              "settled": 4096,
+              "scanned": 8192,
+              "pops": 4501,
+              "pushes": 4501,
+              "minimumExtraScanned": 8192
+            },
+            "reverseOnProved": {
+              "edges": 0,
+              "branchVisits": 0,
+              "longer": 0,
+              "maxExcess": 0
+            }
+          }
+        ]
+      },
+      {
+        "n": 32,
+        "degree": 8,
+        "indexPassEdges": 32768,
+        "rows": [
+          {
+            "d": 2,
+            "proved": {
+              "cases": 128,
+              "inputEdges": 32768,
+              "fullTreeEdges": 3968,
+              "fullScanned": 32768,
+              "replayEdges": 257,
+              "settled": 385,
+              "scanned": 2056,
+              "pops": 385,
+              "pushes": 1990,
+              "minimumExtraScanned": 176
+            },
+            "unresolved": {
+              "cases": 0,
+              "inputEdges": 0,
+              "fullTreeEdges": 0,
+              "fullScanned": 0,
+              "replayEdges": 0,
+              "settled": 0,
+              "scanned": 0,
+              "pops": 0,
+              "pushes": 0,
+              "minimumExtraScanned": 0
+            },
+            "reverseOnProved": {
+              "edges": 257,
+              "branchVisits": 5495,
+              "longer": 0,
+              "maxExcess": 0
+            }
+          },
+          {
+            "d": 8,
+            "proved": {
+              "cases": 128,
+              "inputEdges": 32768,
+              "fullTreeEdges": 3968,
+              "fullScanned": 32768,
+              "replayEdges": 1069,
+              "settled": 1197,
+              "scanned": 8552,
+              "pops": 1197,
+              "pushes": 5113,
+              "minimumExtraScanned": 280
+            },
+            "unresolved": {
+              "cases": 0,
+              "inputEdges": 0,
+              "fullTreeEdges": 0,
+              "fullScanned": 0,
+              "replayEdges": 0,
+              "settled": 0,
+              "scanned": 0,
+              "pops": 0,
+              "pushes": 0,
+              "minimumExtraScanned": 0
+            },
+            "reverseOnProved": {
+              "edges": 1077,
+              "branchVisits": 8440,
+              "longer": 7,
+              "maxExcess": 2
+            }
+          },
+          {
+            "d": 32,
+            "proved": {
+              "cases": 0,
+              "inputEdges": 0,
+              "fullTreeEdges": 0,
+              "fullScanned": 0,
+              "replayEdges": 0,
+              "settled": 0,
+              "scanned": 0,
+              "pops": 0,
+              "pushes": 0,
+              "minimumExtraScanned": 0
+            },
+            "unresolved": {
+              "cases": 128,
+              "inputEdges": 32768,
+              "fullTreeEdges": 3968,
+              "fullScanned": 32768,
+              "replayEdges": 3968,
+              "settled": 4096,
+              "scanned": 32768,
+              "pops": 7540,
+              "pushes": 7540,
+              "minimumExtraScanned": 32768
+            },
+            "reverseOnProved": {
+              "edges": 0,
+              "branchVisits": 0,
+              "longer": 0,
+              "maxExcess": 0
+            }
+          }
+        ]
+      },
+      {
+        "n": 128,
+        "degree": 2,
+        "indexPassEdges": 32768,
+        "rows": [
+          {
+            "d": 2,
+            "proved": {
+              "cases": 128,
+              "inputEdges": 32768,
+              "fullTreeEdges": 16256,
+              "fullScanned": 32768,
+              "replayEdges": 289,
+              "settled": 417,
+              "scanned": 578,
+              "pops": 417,
+              "pushes": 702,
+              "minimumExtraScanned": 322
+            },
+            "unresolved": {
+              "cases": 0,
+              "inputEdges": 0,
+              "fullTreeEdges": 0,
+              "fullScanned": 0,
+              "replayEdges": 0,
+              "settled": 0,
+              "scanned": 0,
+              "pops": 0,
+              "pushes": 0,
+              "minimumExtraScanned": 0
+            },
+            "reverseOnProved": {
+              "edges": 353,
+              "branchVisits": 20861,
+              "longer": 22,
+              "maxExcess": 11
+            }
+          },
+          {
+            "d": 8,
+            "proved": {
+              "cases": 120,
+              "inputEdges": 30720,
+              "fullTreeEdges": 15240,
+              "fullScanned": 30720,
+              "replayEdges": 2612,
+              "settled": 2732,
+              "scanned": 5224,
+              "pops": 2772,
+              "pushes": 4646,
+              "minimumExtraScanned": 4398
+            },
+            "unresolved": {
+              "cases": 8,
+              "inputEdges": 2048,
+              "fullTreeEdges": 1016,
+              "fullScanned": 2048,
+              "replayEdges": 1016,
+              "settled": 1024,
+              "scanned": 2048,
+              "pops": 1128,
+              "pushes": 1128,
+              "minimumExtraScanned": 2048
+            },
+            "reverseOnProved": {
+              "edges": 3894,
+              "branchVisits": 44459,
+              "longer": 119,
+              "maxExcess": 40
+            }
+          },
+          {
+            "d": 32,
+            "proved": {
+              "cases": 6,
+              "inputEdges": 1536,
+              "fullTreeEdges": 762,
+              "fullScanned": 1536,
+              "replayEdges": 540,
+              "settled": 546,
+              "scanned": 1080,
+              "pops": 575,
+              "pushes": 718,
+              "minimumExtraScanned": 1034
+            },
+            "unresolved": {
+              "cases": 122,
+              "inputEdges": 31232,
+              "fullTreeEdges": 15494,
+              "fullScanned": 31232,
+              "replayEdges": 15494,
+              "settled": 15616,
+              "scanned": 31232,
+              "pops": 17111,
+              "pushes": 17111,
+              "minimumExtraScanned": 31232
+            },
+            "reverseOnProved": {
+              "edges": 628,
+              "branchVisits": 5770,
+              "longer": 6,
+              "maxExcess": 23
+            }
+          }
+        ]
+      },
+      {
+        "n": 128,
+        "degree": 8,
+        "indexPassEdges": 131072,
+        "rows": [
+          {
+            "d": 2,
+            "proved": {
+              "cases": 128,
+              "inputEdges": 131072,
+              "fullTreeEdges": 16256,
+              "fullScanned": 131072,
+              "replayEdges": 257,
+              "settled": 385,
+              "scanned": 2056,
+              "pops": 385,
+              "pushes": 2147,
+              "minimumExtraScanned": 168
+            },
+            "unresolved": {
+              "cases": 0,
+              "inputEdges": 0,
+              "fullTreeEdges": 0,
+              "fullScanned": 0,
+              "replayEdges": 0,
+              "settled": 0,
+              "scanned": 0,
+              "pops": 0,
+              "pushes": 0,
+              "minimumExtraScanned": 0
+            },
+            "reverseOnProved": {
+              "edges": 257,
+              "branchVisits": 20161,
+              "longer": 0,
+              "maxExcess": 0
+            }
+          },
+          {
+            "d": 8,
+            "proved": {
+              "cases": 128,
+              "inputEdges": 131072,
+              "fullTreeEdges": 16256,
+              "fullScanned": 131072,
+              "replayEdges": 1067,
+              "settled": 1195,
+              "scanned": 8536,
+              "pops": 1195,
+              "pushes": 7562,
+              "minimumExtraScanned": 200
+            },
+            "unresolved": {
+              "cases": 0,
+              "inputEdges": 0,
+              "fullTreeEdges": 0,
+              "fullScanned": 0,
+              "replayEdges": 0,
+              "settled": 0,
+              "scanned": 0,
+              "pops": 0,
+              "pushes": 0,
+              "minimumExtraScanned": 0
+            },
+            "reverseOnProved": {
+              "edges": 1070,
+              "branchVisits": 25831,
+              "longer": 3,
+              "maxExcess": 1
+            }
+          },
+          {
+            "d": 32,
+            "proved": {
+              "cases": 128,
+              "inputEdges": 131072,
+              "fullTreeEdges": 16256,
+              "fullScanned": 131072,
+              "replayEdges": 4309,
+              "settled": 4437,
+              "scanned": 34472,
+              "pops": 4437,
+              "pushes": 20132,
+              "minimumExtraScanned": 200
+            },
+            "unresolved": {
+              "cases": 0,
+              "inputEdges": 0,
+              "fullTreeEdges": 0,
+              "fullScanned": 0,
+              "replayEdges": 0,
+              "settled": 0,
+              "scanned": 0,
+              "pops": 0,
+              "pushes": 0,
+              "minimumExtraScanned": 0
+            },
+            "reverseOnProved": {
+              "edges": 4430,
+              "branchVisits": 53278,
+              "longer": 90,
+              "maxExcess": 4
+            }
+          }
+        ]
+      },
+      {
+        "n": 512,
+        "degree": 2,
+        "indexPassEdges": 131072,
+        "rows": [
+          {
+            "d": 2,
+            "proved": {
+              "cases": 128,
+              "inputEdges": 131072,
+              "fullTreeEdges": 65408,
+              "fullScanned": 131072,
+              "replayEdges": 305,
+              "settled": 433,
+              "scanned": 610,
+              "pops": 433,
+              "pushes": 737,
+              "minimumExtraScanned": 366
+            },
+            "unresolved": {
+              "cases": 0,
+              "inputEdges": 0,
+              "fullTreeEdges": 0,
+              "fullScanned": 0,
+              "replayEdges": 0,
+              "settled": 0,
+              "scanned": 0,
+              "pops": 0,
+              "pushes": 0,
+              "minimumExtraScanned": 0
+            },
+            "reverseOnProved": {
+              "edges": 424,
+              "branchVisits": 77092,
+              "longer": 34,
+              "maxExcess": 18
+            }
+          },
+          {
+            "d": 8,
+            "proved": {
+              "cases": 127,
+              "inputEdges": 130048,
+              "fullTreeEdges": 64897,
+              "fullScanned": 130048,
+              "replayEdges": 3527,
+              "settled": 3654,
+              "scanned": 7054,
+              "pops": 3677,
+              "pushes": 6766,
+              "minimumExtraScanned": 6012
+            },
+            "unresolved": {
+              "cases": 1,
+              "inputEdges": 1024,
+              "fullTreeEdges": 511,
+              "fullScanned": 1024,
+              "replayEdges": 511,
+              "settled": 512,
+              "scanned": 1024,
+              "pops": 549,
+              "pushes": 549,
+              "minimumExtraScanned": 1024
+            },
+            "reverseOnProved": {
+              "edges": 7952,
+              "branchVisits": 145087,
+              "longer": 125,
+              "maxExcess": 139
+            }
+          },
+          {
+            "d": 32,
+            "proved": {
+              "cases": 49,
+              "inputEdges": 50176,
+              "fullTreeEdges": 25039,
+              "fullScanned": 50176,
+              "replayEdges": 10299,
+              "settled": 10348,
+              "scanned": 20598,
+              "pops": 10857,
+              "pushes": 15223,
+              "minimumExtraScanned": 19902
+            },
+            "unresolved": {
+              "cases": 79,
+              "inputEdges": 80896,
+              "fullTreeEdges": 40369,
+              "fullScanned": 80896,
+              "replayEdges": 40369,
+              "settled": 40448,
+              "scanned": 80896,
+              "pops": 44390,
+              "pushes": 44390,
+              "minimumExtraScanned": 80896
+            },
+            "reverseOnProved": {
+              "edges": 15391,
+              "branchVisits": 180983,
+              "longer": 49,
+              "maxExcess": 180
+            }
+          }
+        ]
+      },
+      {
+        "n": 512,
+        "degree": 8,
+        "indexPassEdges": 524288,
+        "rows": [
+          {
+            "d": 2,
+            "proved": {
+              "cases": 128,
+              "inputEdges": 524288,
+              "fullTreeEdges": 65408,
+              "fullScanned": 524288,
+              "replayEdges": 257,
+              "settled": 385,
+              "scanned": 2056,
+              "pops": 385,
+              "pushes": 2176,
+              "minimumExtraScanned": 216
+            },
+            "unresolved": {
+              "cases": 0,
+              "inputEdges": 0,
+              "fullTreeEdges": 0,
+              "fullScanned": 0,
+              "replayEdges": 0,
+              "settled": 0,
+              "scanned": 0,
+              "pops": 0,
+              "pushes": 0,
+              "minimumExtraScanned": 0
+            },
+            "reverseOnProved": {
+              "edges": 257,
+              "branchVisits": 73371,
+              "longer": 0,
+              "maxExcess": 0
+            }
+          },
+          {
+            "d": 8,
+            "proved": {
+              "cases": 128,
+              "inputEdges": 524288,
+              "fullTreeEdges": 65408,
+              "fullScanned": 524288,
+              "replayEdges": 1067,
+              "settled": 1195,
+              "scanned": 8536,
+              "pops": 1195,
+              "pushes": 8351,
+              "minimumExtraScanned": 216
+            },
+            "unresolved": {
+              "cases": 0,
+              "inputEdges": 0,
+              "fullTreeEdges": 0,
+              "fullScanned": 0,
+              "replayEdges": 0,
+              "settled": 0,
+              "scanned": 0,
+              "pops": 0,
+              "pushes": 0,
+              "minimumExtraScanned": 0
+            },
+            "reverseOnProved": {
+              "edges": 1068,
+              "branchVisits": 83456,
+              "longer": 1,
+              "maxExcess": 1
+            }
+          },
+          {
+            "d": 32,
+            "proved": {
+              "cases": 128,
+              "inputEdges": 524288,
+              "fullTreeEdges": 65408,
+              "fullScanned": 524288,
+              "replayEdges": 4307,
+              "settled": 4435,
+              "scanned": 34456,
+              "pops": 4435,
+              "pushes": 29741,
+              "minimumExtraScanned": 216
+            },
+            "unresolved": {
+              "cases": 0,
+              "inputEdges": 0,
+              "fullTreeEdges": 0,
+              "fullScanned": 0,
+              "replayEdges": 0,
+              "settled": 0,
+              "scanned": 0,
+              "pops": 0,
+              "pushes": 0,
+              "minimumExtraScanned": 0
+            },
+            "reverseOnProved": {
+              "edges": 4419,
+              "branchVisits": 120255,
+              "longer": 91,
+              "maxExcess": 3
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

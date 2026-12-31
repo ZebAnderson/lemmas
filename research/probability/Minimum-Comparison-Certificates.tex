@@ -1,0 +1,352 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\title{Which comparisons must an auditor read?}
+\author{Lemmas project}
+\date{Working paper, version 3 $\cdot$ 31 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A supplied tree of $k$ probability comparisons proves a threshold claim. Which additional lists of comparisons must a reader inspect to know that no shorter proof exists? Suppose a query reveals one complete outgoing list and unseen lists admit additional comparisons of weight one. We characterize a unique least set of lists that certifies minimum length. A single algorithm reads exactly this set on every minimum input. The key is that changing one unread list can attain all worst-case path products simultaneously. We characterize when exact one-sided optimality is possible for monotone decisions on independent coordinates, and use the criterion to classify positive bounds on hidden arc weights. Without parallel arcs the original algorithm costs at most one extra query. On nonminimum proofs, a single hidden comparison can force a search of $k-1$ lists. We test the claims by independent finite enumeration and distinguish evidence access from running time.
+\end{abstract}
+\section{Three facts and a fourth question}
+A player names a location before a game begins. The other three locations have probabilities at least 0.45, 0.40, and 0.30 times the probability of the named location. Those facts force its probability below one half. The ratios sum to 1.15, so the four probabilities together are at least 2.15 times the target probability.
+
+Suppose a second reader agrees that the proof works. Could any two facts from the entire database have done the job? Reading only the three citations cannot settle that. An unreported comparison of weight one from the target would suffice in combination with one other fact. Opening the target's complete list resolves the question if it contains just those three comparisons. Every path from the target then starts with a factor at most 0.45. No two comparisons can add more than 0.90 times the target probability.
+
+The list was both sufficient and necessary. This paper asks when an auditor can achieve that standard on every successful audit. The auditor must also detect a shorter proof whenever one exists. We count the information it requests, with the supplied citations available for free.
+
+\textbf{Main results.} Theorem 2 identifies the compulsory lists. Theorem 3 gives an obstruction to exact optimality for general monotone decisions. Theorems 4 and 5 determine how the answer changes with bounds on weights and with a ban on parallel arcs. Theorem 6 gives a sharp lower bound on finding a hidden shortcut.
+
+\section{Probability proofs and the audit model}
+\subsection{A classical path reduction}
+Let $V$ be a known set of $n$ mutually exclusive and exhaustive outcomes, with target $r$. A directed arc $u\to v$ of weight $w$ states $p_v \ge  w p_u$, where $0<w\le 1$. The nonnegative probabilities sum to one. The uniform distribution is feasible. Each cited arc costs one comparison. A \textbf{row} is the complete list of arcs leaving one vertex.
+
+For arcs $F$, write $d_v(F)$ for the largest product along a path from $r$ to $v$. Use one at the root and zero when unreachable. Cycles can be removed without decreasing the product. Let $S(F)$ be the sum of these labels. The largest feasible target probability is
+
+\begin{equation}
+U(F) = 1 / S(F),\qquad S(F) = \sum _{v\in V} d_v(F).
+\end{equation}
+Indeed, every path forces $p_v \ge  d_v(F) p_r$. Conversely, $p_v=d_v(F)/S(F)$ satisfies every comparison by extending best paths. This is the normalized path calculation in Shier \cite{r1}, with reversed arcs and reciprocal weights, extended here to zero labels. Moral \cite{r2} also uses maximum products.
+
+For the full set $E$ of supplied comparisons, list the nonroot labels in nonincreasing order $a_1,\ldots ,a_{n-1}$. For $0\le j<n$, the largest achievable mass using at most $j$ comparisons is
+
+\begin{equation}
+M_j(E) = \max _{F\subseteq E, |F|\le j} S(F) = 1 + \sum _{i=1}^{j} a_i.
+\end{equation}
+Every reached nonroot vertex needs a distinct final arc. No restricted label exceeds its full-graph value. Conversely, settle vertices in order of largest current offer from a settled parent, starting at $r$. A better path would already have offered at least its product to its first unsettled vertex. Parent arcs therefore attain the claimed sum, including ties. Stop if all remaining labels are zero. This is Dijkstra's algorithm \cite{r3} in product coordinates and a specialization of Boyd's ordered path comparison \cite{r4}.
+
+\subsection{Two kinds of evidence}
+For a strict claim $p_r<t$, call a mass $M$ passing if $tM>1$. For $p_r\le t$, use $tM\ge 1$. We take $0<t\le 1$. The submitted proof $C$ is a rooted tree of $k$ authentic comparisons in parent-first order. Replaying it checks that $S(C)$ passes. We assume success from here on. An empty proof is already shortest. For $k\ge 1$ put $j=k-1$. A shorter proof exists exactly when $M_j(E)$ passes.
+
+A query at any vertex reveals its entire outward row. Unread rows can contain arbitrary extra arcs, including parallel unit arcs. No row lengths, total edge count, inward index, or promise of how $C$ was chosen are supplied. Queries are adaptive. The input stays fixed. A \textbf{certificate for the audit} is a set of rows whose values, together with the citations, force the verdict on every compatible graph.
+
+\section{A least set of rows for every minimum proof}
+Write $d=d(E)$. For a set $Q$ of inspected rows let $K$ consist of their arcs and the trusted citations. Put $L=d(K)$, let $W=V\setminus Q$, and put $s=\max _{u\in W} L_u$, taking an empty maximum as zero. Write $x\vee s$ for the vector with entries $\max (x_v,s)$.
+
+\textbf{Lemma 1 (simultaneous completion).} The least and greatest attainable label vectors consistent with the transcript are $L$ and $L\vee s$. Furthermore,
+
+\begin{equation}
+s = \max _{u\in W} d_u,\qquad L\vee s = d\vee s.
+\end{equation}
+If $W$ is nonempty, any unread maximizer can attain the upper vector by changing its row alone, even with every other row fixed at its true value.
+
+\textbf{Proof.} The graph $K$ realizes the lower labels. On a path using an additional arc, take the first such arc. Its source lies in $W$ and the product upon reaching it is at most $s$. The remainder cannot increase that value. Now add unit arcs from one maximizing source to all other vertices. Every label becomes at least $s$, and old paths remain. This proves simultaneous attainment. The sandwich $L\le d\le L\vee s$ on the unread vertices gives the first equality in (3), and on all vertices gives the second. The same additions work starting at $E$. \(\square\)
+
+\textbf{Theorem 2 (exact acceptance).} Assume the submitted $k$-edge tree is shortest and $k\ge 1$. Define
+
+\begin{equation}
+H(x) = 1 + \sum _{i=1}^{j} \max (a_i,x),\qquad j = k-1.
+\end{equation}
+Let $R$ consist of all vertices $u$ for which $H(d_u)$ passes. A set $Q$ certifies minimum length if and only if $R\subseteq Q$. One deterministic auditor, correct on both verdicts, opens exactly $R$ on every such input.
+
+\textbf{Proof of the characterization.} Taking the largest $j$ nonroot entries commutes with raising all entries to a common floor. By (2) and Lemma 1, the largest compatible mass at budget $j$ is exactly $H(s)$. Since $H$ is nondecreasing and $H(0)$ fails, this maximum passes exactly when some unread vertex belongs to $R$. A single such vertex can overturn the verdict. Conversely when none remains, no combination of changes can do so. The algorithm in Section 4 proves attainability. \(\square\)
+
+\textbf{Consequences.} The set is least by inclusion. It minimizes every nonnegative additive row cost simultaneously. The same argument works for any coordinatewise increasing Boolean predicate $P$ of the labels that is false on the input. Replace the test in (4) by $P(d\vee x)$. For several minimum proofs at the same root, all required sets are upper level sets of the same labels. Their union is the largest set. Reading each row once therefore attains the optimum for joint acceptance, even with all citations supplied together.
+
+\begin{center}\begin{minipage}{\linewidth}\small
+Example. In Section 1 the best possible two-edge mass must exceed 2 to refute minimality.\par\smallskip
+\centering\footnotesize\setlength{\tabcolsep}{2.7pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}\toprule
+Rows disclosed & Largest unread label & Greatest two-edge mass & Shortcut possible \\
+\midrule
+None & 1.00 & 3.00 & Yes \\
+Root & 0.45 & 1.90 & No \\
+Every row & 0.00 & 1.85 & No \\
+\bottomrule\end{tabular*}
+\end{minipage}\end{center}
+\section{Finding the set without knowing the graph}
+\subsection{The audit algorithm}
+The labels in Theorem 2 describe the answer after the fact. To find the rows, independently run maximum-product search. A priority queue initially contains only the root with value one. Keep the largest offer per unsettled vertex. Let $A$ be one plus the sum of settled nonroot labels and $\ell $ their count. Initially $A=1$ and $\ell =0$.
+
+\textbf{Free check.} Verify the submitted tree. For $k=0$ accept. Otherwise remove a smallest nonroot label from its mass. If the result passes, reject. A deepest minimum-label vertex is a leaf since labels cannot increase down a path. Thus the check realizes the strongest proof available with $k-1$ cited edges alone, in any citation order. For $j=0$ this decides the question.
+
+\textbf{Step 1.} Take a vertex $u$ with largest offer $s$. Before opening its row, accept if the following optimistic mass fails the passing test.
+
+\begin{equation}
+B = A + (j-\ell )s.
+\end{equation}
+\textbf{Step 2.} Settle $u$. For a nonroot vertex add $s$ to $A$ and increment $\ell $. Reject if $A$ passes. Otherwise open the row of $u$. Offer $s w$ to each unsettled destination of an arc of weight $w$ and return to Step 1.
+
+\textbf{Correctness.} The first unsettled vertex argument from Section 2 makes $s$ the next full label and bounds every unsettled label by $s$. Hence $B$ bounds $M_j(E)$ from above. When the final slot is filled, $B$ equals the new $A$, so one of the checks must decide. A valid tree guarantees enough reachable vertices. On a minimum input the settled sum cannot pass. Earlier products are at least $s$ and later products at most $s$, giving $B=H(s)$ at every test, including before the root. This auditor therefore opens exactly the rows in Theorem 2, with all or none of each tie.
+
+\subsection{Boundaries and cost}
+Suppose the root has three arcs of weights $1/2,1/2,1/4$ and all other rows are empty. Together these prove $p_r<1/2$. The root must be read. The next offer is $1/2$, so $B=2$ fails the strict test and the auditor accepts without another query. For the weak claim the two half edges suffice. The same submission is now too long.
+
+\textbf{Shortest need not mean strongest.} With direct weights 1, 1, and 1/2, citing a unit edge and the half edge proves the strict half claim. The other two-edge proof using both unit edges gives a smaller bound. Both proofs are shortest. Since one rival can contribute at most one, the auditor accepts either submission without opening a row. A check that also demands the best possible two-edge bound could reject the first submission.
+
+At most $j$ rows are opened, counting the root. With $A_e$ entries in these rows, a binary heap needs $O(k+(A_e+1) \log (A_e+2))$ rational operations including replay. The reference code selects a maximum by a linear scan. Query optimality does not bound CPU time, bit complexity, the work to authenticate citations, or the cost of building an index.
+
+\section{When can a reader always be optimal?}
+\subsection{A criterion for independent observations}
+Model the unknown data by a finite product of independent partially ordered domains. Each has a least and a greatest element, written 0 and 1 locally. The domains need not be binary or finite. One probe reveals an entire coordinate at unit cost. A known monotone function $f$ takes Boolean values. In our application, $f=1$ means that a shorter proof exists. We seek one decision tree that is exact on every input and uses the fewest probes on every input with $f=0$. Computation on hypothetical inputs is free. Order rows by their largest weight per destination, using zero for absence. This gives endpoint representatives even if the response also lists duplicate arcs.
+
+A certificate at $x$ fixes some coordinates to their values in $x$ and forces the answer. Its minimum size is a lower bound on the length of any correct transcript. It is also attainable on that particular input by trying those coordinates first and falling back to full inspection. Finding one tree that attains all these minima is a separate requirement.
+
+\textbf{Theorem 3 (two-coordinate criterion).} The following conditions are equivalent.
+
+\textbf{(i)} One deterministic exact decision tree attains minimum certificate size on every false input.
+
+\textbf{(ii)} Every false input has a least certificate under inclusion.
+
+\textbf{(iii)} After fixing all but two coordinates arbitrarily, their four endpoint values never give AND. In order $00,10,01,11$ the forbidden outputs are $0,0,0,1$.
+
+\textbf{Proof.} Suppose the forbidden pattern occurs. At $00$ disclosing all except either one of the pair certifies false by monotonicity. Their intersection does not, since $11$ is true. This rules out (ii).
+
+On that same $00$ input an exact tree must eventually query one of the pair. Change just that first coordinate to its top value. The input is still false and the same query is still made. Drop it from the completed transcript. Every completion of the remaining answers can raise that coordinate to its top, producing a completion of the original false transcript. By monotonicity the answer was already false. The query was wasted, ruling out (i).
+
+Conversely assume (iii). At a nonconstant restriction, the all-low completion is false and the all-high completion true. Choose an inclusion-minimal subset of free coordinates whose joint promotion to top makes the all-low completion true. If it contained two or more, leave two free, fix its other members high and all outsiders low. Minimality gives the forbidden AND. Thus one promotion suffices.
+
+Query that coordinate and repeat until the answer is forced. On every false input through this node, promoting just the queried coordinate would change the answer. It must occur in every certificate for that input. The final false transcript is therefore a least certificate, proving both (i) and (ii). \(\square\)
+
+\textbf{Scope.} The two free coordinates must use their global endpoints. For $x\in \{0,1,2\}$ and a bit $y$, the rule ``$x=2$ or both $x=1$ and $y=1$'' has an AND on the lower two levels. Asking $x$ first and $y$ only at $x=1$ is nevertheless optimal on every false input.
+
+\section{How bounds on hidden weights change the answer}
+\subsection{A classification for positive caps}
+Let $m\ge 4$ ordinary vertices coexist with a public root. A public graph of known arcs may be arbitrary. Hidden arcs run only between distinct ordinary vertices. From $u$ to $v$ their weights may reach a known cap $0<B_{uv}\le 1$. All choices are independent and simultaneous. Parallel arcs remain legal. Public arcs need only obey the original bound of one. In the probability construction below we also allow a public outcome with no incident hidden arcs.
+
+\textbf{Theorem 4 (cap classification).} The following are equivalent for a fixed cap table.
+
+\textbf{(a)} There are factors $0<a_u,b_v\le 1$ with $B_{uv}=a_u b_v$ for all distinct ordinary $u,v$.
+
+\textbf{(b)} For every public graph and every monotone Boolean predicate of path labels, an exact auditor exists that attains the minimum number of queries on every false input.
+
+\textbf{(c)} Such an auditor exists for every valid submitted root star on the ordinary vertices and one protected outcome, for each weak probability threshold, with false meaning that no shorter proof exists.
+
+Public-only outcomes are also permitted in (b). The extra outcome in (c) controls which label drops out of the preceding budget. The claim concerns a class of instances. A particular query can still be easy when (a) fails.
+
+\subsection{Proof of sufficiency}
+Use (a). In the known graph $K$ at any transcript let $L=d(K)$. Let $D_{xv}$ be the largest product from $x$ to $v$ in $K$, using one on the diagonal. Put
+
+\begin{equation}
+g_v = \max _x b_x D_{xv},\qquad c = \max _{u\in W} a_u L_u.
+\end{equation}
+Here $x$ ranges over ordinary vertices, $v$ over all vertices, and $W$ denotes unread ordinary rows. Use zero for an empty maximum or a missing path. The greatest attainable vector has entries
+
+\begin{equation}
+Y_v = \max (L_v, c g_v).
+\end{equation}
+On any path with unknown arcs, the prefix through the first such arc has product at most $c$. At the last such arc, into $x$, the product is at most $c b_x$. For a single unknown arc use its source factor and destination factor together. For multiple arcs use that no intervening factor exceeds one. The known suffix contributes at most $D_{xv}$.
+
+Conversely saturate one maximizing row $u$, adding each permitted arc at its cap. A known path to $u$, this arc to $x$, and a known suffix attain each positive candidate. When $x=u$, the known path alone dominates the would-be loop since $a_u b_u\le 1$. Repeated vertices can be removed. The bound is attained simultaneously.
+
+If the predicate agrees at $L$ and $Y$, stop. Otherwise query the maximizing row and repeat. On a false input, changing just that row to its maximum would force true, so every query is compulsory. This proves (b), and (b) implies (c) by (2).
+
+\section{Why the factor condition is necessary}
+\subsection{Two ways a pair of rows can cooperate}
+Assume (a) fails. We construct a successful star for which the two free rows in Theorem 3 realize AND. Write $d_x$ for an ordinary vertex's initial star weight. Fix all other hidden rows empty. The top of a free row contains every permitted arc at cap. The bottom contains none.
+
+\textbf{Case 1. A better two-step route.} Suppose distinct $u,v,w$ satisfy $B_{uv} B_{vw}>B_{uw}$. For sufficiently small $\varepsilon >0$ set
+
+\begin{equation}
+d_u = 1,\qquad d_v = (1-\varepsilon ) B_{uv},\qquad d_w = (1-\varepsilon /2) B_{uv} B_{vw}.
+\end{equation}
+Set every other ordinary weight to one. Row $u$ alone improves $v$ but its direct arc cannot improve $w$. Row $v$ alone cannot improve $w$ either. Together the two rows improve both. The joint sum strictly exceeds both singleton sums.
+
+\textbf{Case 2. Different best sources.} Otherwise all multiplicative triangle inequalities hold. Suppose distinct sources $u,v$ have two common targets $p,q$ with different cap ratios. After relabeling, choose positive $\lambda ,\mu \le 1$ satisfying
+
+\begin{equation}
+B_{vp}/B_{up} < \lambda /\mu  < B_{vq}/B_{uq}.
+\end{equation}
+Set $d_u=\lambda $, $d_v=\mu $, $d_p=(1-\varepsilon )\lambda B_{up}$ and $d_q=(1-\varepsilon )\mu B_{vq}$. Other ordinary weights are one. The triangles imply $B_{vu}\le \lambda /\mu \le 1/B_{uv}$, so neither source improves the other. For small $\varepsilon >0$, each source improves exactly its preferred target. Both improvements are needed to attain the joint sum.
+
+\textbf{Why these cases exhaust failure.} If neither occurs, the ratio $R_{uv}=B_{ux}/B_{vx}$ is independent of the common target $x$. A fourth vertex as common target gives $R_{uv}R_{vw}=R_{uw}$. Hence choose positive $a_u$ with $a_u/a_v=R_{uv}$, and define $b_x=B_{ux}/a_u$ using any $u\ne x$. The triangle through $v$ gives $a_v b_v\le 1$ by cancellation. Thus even the implied diagonal is bounded by one. Normalize the largest source factor to one, rescaling the destinations inversely. Every factor is now at most one, contradicting failure of (a).
+
+\subsection{Turning the obstruction into a valid proof}
+Add a protected star leaf of weight $\eta $, below all ordinary weights but larger than the joint increase in their sum. This is possible as $\varepsilon $ tends to zero because the ordinary limiting weights are positive and the joint gain tends to zero. Let $T$ be one plus the joint sum over ordinary vertices. The submitted $m+1$ arcs prove $p_r\le 1/T$ even with both rows empty. At budget $m$, (2) always drops the protected leaf. Among the four corners only the joint high corner admits a shorter proof. Theorem 3 rules out (c), completing the proof. \(\square\)
+
+\textbf{Why the extra outcome matters.} Without it, suppose all caps are one except a single half cap. A two-step unit route violates (a). Yet at any transcript one highest unread ordinary source can lift at least $m-2$ other vertices to its own label. Together with that source, this saturates every slot for $j\le m-1$. No additional hidden path can exceed that label. Thus the same optimal query rule still works for shorter-proof tests with only $m$ ordinary outcomes.
+
+\section{What if there can be no parallel comparisons?}
+Return to unit caps. Now each ordered pair has at most one arc. The only public facts are a successful tree $C$ and the original model parameters. A cited pair cannot be upgraded. Uncited entries of an unread row can be replaced or filled. Write $R$ for the set in Theorem 2 computed on a shortest instance, and $\delta $ for the maximum number of strictly subunit citations from any one source.
+
+\textbf{Theorem 5 (simple graphs).} The original auditor remains correct and reads at most one row beyond the minimum on every shortest instance. If $n\ge k+\delta $, its read set is again least by inclusion. The size condition is sharp as a uniform guarantee. No exact deterministic auditor always achieves the minimum on this whole class.
+
+\textbf{Proof of the one-row bound.} Suppose a certificate omits two distinct members $u,v$ of $R$. Orient the pair so that $u\to v$ is not a fixed subunit arc. Such an orientation exists in a tree. Fill every unfixed slot of these two rows with a unit arc. This preserves all citations and dominates the original graph. Now $v$ reaches at least the label of $u$. Every other target blocked by a cited subunit arc from $u$ is free from $v$, since a child has a unique cited parent. Thus all labels reach at least $d_u$, while none decrease. By (4) a shorter proof is possible. Every certificate must therefore contain at least $|R|-1$ rows.
+
+\textbf{Proof of the size condition.} For a single omitted $u\in R$ set $s=d_u$. Let $h$ count nonroot labels at least $s$. Then $h<j$, since otherwise $H(s)=M_j(E)$ would fail. At least $n-1-h-\delta $ lighter targets have unblocked slots from $u$. Under the size condition this is at least $j-h$. Filling those slots gives the required mass $H(s)$ or more. Thus each member of $R$ is necessary.
+
+\textbf{Sharpness.} For $2\le \delta \le k$ and $k+1\le n<k+\delta $, cite $\delta $ root arcs of weight $(k-1)/k$ and extend one child by a chain of $k-\delta $ unit arcs. Leave any remaining vertices isolated. The $k$ citations prove $p_r\le 1/k$. A shorter proof needs $k-1$ unit rivals. Only the root is compulsory with parallel arcs.
+
+In a simple graph, opening every row outside the root and its immediate children also suffices. Even if the root adds unit arcs to all $n-1-\delta $ such vertices, their disclosed chain arcs never lead back to an immediate child. Fewer than $k-1$ unit rivals can be reached. The root can therefore be omitted.
+
+Finally take $k=\delta =3$ and $n=5$. Leave just the root and the isolated vertex free. A unit arc to that vertex and one from it to a child give a shortcut together. Neither row can do so alone. Theorem 3 rules out simultaneous optimality. When $\delta \le 1$ the size condition is automatic. \(\square\)
+
+\begin{center}\begin{minipage}{\linewidth}\small
+Example. Three cited root comparisons have weight 2/3. A spare vertex is the fifth outcome. The three children have no outgoing arcs. A shorter proof of the weak 1/3 claim would need two unit rivals.\par\smallskip
+\centering\footnotesize\setlength{\tabcolsep}{2.7pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}\toprule
+Root additions & Spare vertex row & Unit rivals & Shorter proof \\
+\midrule
+None & Empty & 0 & No \\
+None & All available unit arcs & 0 & No \\
+Unit arc to spare & Empty & 1 & No \\
+Unit arc to spare & All available unit arcs & 4 & Yes \\
+\bottomrule\end{tabular*}
+\end{minipage}\end{center}
+\section{Finding a shorter proof can cost more}
+\subsection{A sharp gap on rejection}
+Return to the parallel-arc model. If a shorter proof exists, a certificate for rejection is a set of disclosed rows that already provides such a proof with the trusted citations. This is exact because leaving every other row at its minimum is a compatible completion.
+
+\textbf{Theorem 6.} For each $k\ge 2$, among inputs with a successful but nonminimum $k$-edge submission and positive optimal rejection cost, the best possible worst-case ratio of a deterministic exact auditor to the minimum rejection certificate size is $k-1$. One algorithm achieves this ratio while remaining optimal on every acceptance and handling free rejections without a probe.
+
+\textbf{Proof.} The upper bound follows from the free check and the $k-1$ limit in Section 4. For the lower bound cite $k-2$ unit arcs from the root to distinct hubs and two half-weight arcs from the root to two other leaves. Use the strict threshold
+
+\begin{equation}
+t = 2/(2k-1),\qquad M > k-1/2.
+\end{equation}
+The submitted mass is $k$. With no other arcs the best mass at budget $k-1$ is exactly $k-1/2$. A single additional unit arc to the first half-weight leaf from either the root or any hub gives a shorter proof. Its source row alone certifies rejection.
+
+An exact auditor must inspect all $k-1$ candidate rows on the original input. Add the arc only to the last candidate in its inspection order. All previous answers are identical. It pays at least $k-1$ probes for a rejection with a one-row certificate. This realizes the classical OR obstruction \cite{r5} inside the comparison model. \(\square\)
+
+For zero-error randomized algorithms, put the hidden arc uniformly among these rows. Every fixed correct inspection order has expected cost at least $k/2$. Averaging therefore gives a fixed input with at least that expected cost. This argument uses a finite family, so the almost-sure correctness events may be intersected.
+
+\subsection{If an auditor is allowed to err}
+Assume a terminating auditor falsely rejects a shortest proof with probability at most $\alpha $ and falsely accepts a longer one with probability at most $\beta $ on each input, with $\alpha +\beta \le 1$. Couple a minimum input and its one-row modification from Theorem 2 using the same random choices. Their verdicts agree unless the altered row is read. Thus each compulsory row is read with probability at least $1-\alpha -\beta $.
+
+The expected number of reads on the minimum input is at least $(1-\alpha -\beta )|R|$. This is tight for unconditional expectation. Reject immediately with probability $\alpha $, accept immediately with probability $\beta $, and otherwise run the exact procedure. The construction describes the information bound. It gives no assurance conditional on a particular reported verdict.
+
+\section{Finite attempts to falsify the results}
+We used separate checks for the auditor, the graph completion argument, the decision-tree characterization, and the cap construction. These are exhaustive within the families below. The mathematical proofs carry the claims beyond them.
+
+\subsection{A shorter-proof oracle}
+For four outcomes we enumerated the 16 rooted labeled trees with fixed root, three choices of weight (1/4, 1/2, 1) per tree edge, and every subset of the nine nonloop comparisons of weight 3/4 with nonroot destination. This yields 221,184 combinations of submitted proof and additional comparisons. Some include parallel arcs. No optimality assumption is made about the submitted tree.
+
+A two-edge competitor is bounded by a two-leaf star or a chain. We computed both maxima directly in integer units of 1/64. Let $S$ be the submitted mass and $T$ the best two-edge mass. We tested weak equality at $S$ and strict passage above $S-1/64$. If $T<S$ we added strict and weak tests at $T$, removing duplicate queries.
+
+\begin{center}\begin{minipage}{\linewidth}\small
+Table 1. Independent audit checks on four outcomes. Counts refer to queries.\par\smallskip
+\centering\footnotesize\setlength{\tabcolsep}{2.7pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}\toprule
+Queries & Accepted & Rejected & 0 rows on accept & 1 row & 2 rows \\
+\midrule
+569,888 & 191,328 & 378,560 & 107,520 & 21,696 & 62,112 \\
+\bottomrule\end{tabular*}
+\end{minipage}\end{center}
+All verdicts matched. On acceptance we filled each row separately with unit comparisons to test necessity and filled every unread row together to test sufficiency. On rejection we recomputed the two-edge optimum using only the submitted and disclosed comparisons. No check failed.
+
+\subsection{Observations shared by many graphs}
+For the same nine ordered pairs, let the strongest weight be absent, half the cap, or the cap. We studied unit caps and products of source factors $(1,1/2,1,1/4)$ and destination factors $(1,1,1/2,1/2)$. We repeated each family with two guaranteed half-cap comparisons $0\to 1$ and $1\to 2$. The root was 0. Deleting loops and arcs into the root preserves path scores.
+
+For each disclosed subset, we grouped graphs by the actual answers to those row queries. Synchronous relaxation over at most three arcs supplied the independent path values. We took coordinatewise extrema across each group. All 82,600 groups, representing 909,792 graph and disclosure pairs, matched the predicted endpoints. Filling any maximizing unread row alone attained the upper vector in all coordinates at once. Empty sets of unread rows need no modification.
+
+The destination-dependent check also lets the root supply hidden arcs in (7). All arcs in the group, including public ones, respect the same factor bounds. Thus the destination factor itself is the maximum suffix term, because the zero-length suffix attains it and every nonempty suffix ends with a bounded arc.
+
+\section{Decision trees and counterexamples}
+\subsection{Independent search over all adaptive strategies}
+On a product of finite chains we enumerated all increasing Boolean functions by assigning outputs in an order that visits every predecessor first. For each false input we computed its exact minimum certificate size over all subsets of coordinates. A subset forces false when its greatest completion is false.
+
+A separate dynamic program tested whether one decision tree could respect all these individual budgets. Its states are partial assignments. A constant true state succeeds immediately. A constant false state succeeds if its depth meets every compatible budget. At any other state, some unqueried coordinate must allow successful continuation for every answer, with no compatible false input already out of probes. This recurrence uses no two-coordinate test.
+
+\begin{center}\begin{minipage}{\linewidth}\small
+Table 2. Chain products. Each row describes a full function class, including constants.\par\smallskip
+\centering\footnotesize\setlength{\tabcolsep}{2.7pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}\toprule
+Coordinates & Levels each & Functions & Optimal trees exist & Disagreements \\
+\midrule
+4 & 2 & 168 & 17 & 0 \\
+3 & 3 & 980 & 156 & 0 \\
+3 & 4 & 232,848 & 12,957 & 0 \\
+\midrule
+Total &  & 233,996 & 13,130 & 0 \\
+\bottomrule\end{tabular*}
+\end{minipage}\end{center}
+The comparison is between existence of a single exact tree and absence of the forbidden endpoint pattern. The counts do not refer to the number of possible trees.
+
+\subsection{Constructing genuine probability counterexamples}
+We enumerated the 4,096 tables on four ordinary vertices with each off-diagonal cap independently one or one half. Direct enumeration of possible source and destination factors gave 34 admissible tables. Normalizing the largest source factor to one leaves only 1 and 1/2 as possible factors, by comparison at a common target.
+
+For every other table, we built a five-edge root star as in Section 7, with four ordinary outcomes and a protected leaf of weight 1/8. We evaluated all four corners of the two free rows. For each graph we enumerated every subset of at most four comparisons and computed its mass by repeated relaxation. The implementation uses exact dyadic values and checks the integer scale of every candidate.
+
+\begin{center}\begin{minipage}{\linewidth}\small
+Table 3. Obstructions. The chain construction is tried first when both might apply.\par\smallskip
+\centering\footnotesize\setlength{\tabcolsep}{2.7pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}\toprule
+Cap tables & Factorable & Chain & Crossed winners & Corner graphs \\
+\midrule
+4,096 & 34 & 3,741 & 321 & 16,248 \\
+\bottomrule\end{tabular*}
+\end{minipage}\end{center}
+All 4,062 constructed stars were sufficient. In 3,732,978 subset evaluations the optimum at the shorter budget reached the chosen threshold exactly at each joint high corner and fell strictly short at every other corner. Separate tests also check every disclosure mask on the size-bound examples of Section 8 for $2\le k\le 6$, and hide the single improving arc of Section 9 in each possible row for several tree sizes.
+
+\section{What the auditor reads on larger graphs}
+\subsection{A matched comparison}
+We reused the original synthetic graph generator. Each of six combinations of $n\in \{32,128,512\}$ and outdegree 2 or 8 has 128 graphs. A shuffled directed Hamiltonian cycle ensures reachability. Additional distinct neighbors are sampled without loops. Weights are drawn from the positive quarters up to one. One xorshift32 stream seeded with 1,996,709 also drives the original shuffles. Each graph gets three strict queries. The auditor receives no degree or simplicity promise.
+
+The solver produced a proof on 1,780 of 2,304 queries. The 524 searches that did not produce a proof are excluded from the audit comparison. We use the canonical submitted trees from (2). To isolate inspection after replay we charge one unit per requested list, even if it is empty.
+
+\textbf{Controls.} For an ordered search prefix of size $i$, use its tree labels on the prefix and its smallest nonroot label as a floor elsewhere. Check the path inequalities $q_v\ge w q_u$ on rows above the floor. Every other row satisfies them automatically. Hence the labels bound the full graph. Taking the top $k-1$ nonroot entries plus the root then rules out shorter proofs if that total fails. We compare the full $k$ prefix with the stronger control using only the preceding $k-1$ prefix. Both perform the same free test first. For $t=1/d$, even $k-1$ unit arcs cannot succeed if $k\le d$.
+
+\begin{center}\begin{minipage}{\linewidth}\small
+Table 4. Total row reads. Saved counts cases with fewer reads than the preceding prefix.\par\smallskip
+\centering\footnotesize\setlength{\tabcolsep}{2.7pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}\toprule
+Query & Proved & Zero reads & Full prefix & Preceding & Exact audit & Saved \\
+\midrule
+$< 1/2$ & 768 & 673 & 214 & 153 & 121 & 24 \\
+$< 1/8$ & 701 & 338 & 6,308 & 6,055 & 5,563 & 114 \\
+$< 1/32$ & 311 & 219 & 10,520 & 10,410 & 10,213 & 23 \\
+\midrule
+Total & 1,780 & 1,230 & 17,042 & 16,618 & 15,897 & 161 \\
+\bottomrule\end{tabular*}
+\end{minipage}\end{center}
+The exact audit saved 721 reads (4.34\%) against the preceding prefix and 1,145 (6.72\%) against the full prefix. All 1,230 zero-read cases follow from the free size test. Sharing rows across successful queries on each fixed graph reduced 15,897 reads to 15,446. These are deterministic counts for a fixed workload. The controls are sufficient checks on canonical trees. They can be inconclusive on other shortest trees.
+
+\subsection{What the counts leave out}
+Ordered deletion from the full tree matched all 1,780 minimum proof lengths. The earlier 26.6\% reduction in citations was specific to random deletion. The separate 4,082,712 boundary queries test the underlying solver. Neither experiment establishes faster verification. No production service or human reviewer was timed.
+
+\section{Prior work and limits of the result}
+\textbf{Probability and paths.} Shier \cite{r1} obtains sharp endpoints by normalizing multiplicative path distances. Moral \cite{r2} studies pairwise probability comparisons. Dijkstra \cite{r3} and Boyd \cite{r4} supply the search and the ordered comparison underlying (2). Exponentiating the negative of each ordered distance reverses each inequality in Boyd's argument. We use these results as background.
+
+\textbf{Compulsory work.} Dechter and Pearl \cite[Theorem 8]{r6} force an expansion by appending a cheap branch to a goal. Wilson and Zwick \cite[Lemma 10.1]{r7} force individual edge probes before accepting a shortest-path tree. Haeupler et al. \cite[Section 4]{r8} study next-neighbor access for a single distance. Po\v{z}ar \cite{r9} examines how the query model affects such claims. Here the vertex set is fixed, an outward list is exposed as a unit, and a comparison may be hidden without revealing any incoming incidence.
+
+\textbf{Stopping rules.} Fagin, Lotem, and Naor \cite{r10} bound unseen scores in sorted lists. Angriman et al. \cite[Eq. (5.13)]{r11} optimistically score unexplored vertices during a Dijkstra traversal. Haghtalab et al. \cite{r12} consider individual edge evaluations and a selector tailored to a hidden subgraph. Our question asks for one auditor that meets every acceptance optimum. Optimistic filling alone establishes no lower bound. Its simultaneous attainment by one unread source supplies that step.
+
+\textbf{Query certificates.} Grossman, Komargodski, and Naor \cite[Example 3.3 and Lemmas 3.4, 3.8]{r5} discuss OR, monotonicity, and sensitivity in Boolean decision trees. Erlebach et al. \cite{r13} identify compulsory queries for uncertain minima, where further choices can remain. Theorem 3 treats one verdict and allows a probe to reveal a multivalued row. On bits the criterion reduces to constants and ORs of subsets.
+
+\textbf{Matrix identities.} The upper bound in Lemma 1 also follows from the sum and product star identities of Bloom, \'Esik, and Kuich \cite[Definition 3.3]{r14}. In max-times arithmetic a full unread update is an outer product. Its scalar feedback has star one since every factor is at most one. Hadwin, Harrison, and Ward \cite[Theorem 5]{r15} give the classical cycle criterion for rank-one completion. Theorem 4 connects a bounded completion to adaptive verification and constructs valid probability proofs witnessing failure.
+
+\textbf{Scope.} The literature reviewed did not establish priority for these characterizations. In particular the joint role of whole rows, attainable caps, free authentic citations, and a single algorithm optimal on all minimum inputs is essential. The results give no comparable guarantee for a database exposing reverse links, noisy evidence, or general mathematical proofs.
+
+\textbf{Conclusion.} An auditor can stop exactly when the strongest completion of the unseen evidence still falls short. Exact optimality requires more. On every accepted input, each list read must itself be capable of changing the answer. The two-coordinate test explains when this can be guaranteed. A useful next question is how much the cost changes when a database exposes the number of hidden comparisons in each list.
+
+\textbf{Reproduction and disclosure.} The companion repository documents the scripts, exact arithmetic, and seeds. Version 3 supersedes the earlier focus on constructing proofs. This AI-assisted working paper has not been peer reviewed or formally verified.
+
+\begin{thebibliography}{99}
+\bibitem{r1} D. R. Shier. Network modelling. Handbook on Modelling for Discrete Optimization, 129--149 (2006). Section 7, 141--144. \url{https://doi.org/10.1007/0-387-32942-0_5}
+\bibitem{r2} S. Moral. Desirable gambles based on pairwise comparisons. International Journal of Approximate Reasoning 169, 109180 (2024). \url{https://doi.org/10.1016/j.ijar.2024.109180}
+\bibitem{r3} E. W. Dijkstra. A note on two problems in connexion with graphs. Numerische Mathematik 1, 269--271 (1959). \url{https://doi.org/10.1007/BF01386390}
+\bibitem{r4} E. Andrew Boyd. A combinatorial abstraction of the shortest path problem and its relationship to greedoids. Rice University, Technical Report 88-7 (1988). Proof of Theorem 4. \url{https://repository.rice.edu/bitstreams/2ab8736e-df25-4a64-8352-059f37189840/download}
+\bibitem{r5} T. Grossman, I. Komargodski, and M. Naor. Instance complexity and unlabeled certificates in the decision tree model. ITCS (2020). \url{https://doi.org/10.4230/LIPIcs.ITCS.2020.56}
+\bibitem{r6} R. Dechter and J. Pearl. Generalized best-first search strategies and the optimality of A*. Journal of the ACM 32, 505--536 (1985). \url{https://doi.org/10.1145/3828.3830}
+\bibitem{r7} D. B. Wilson and U. Zwick. A forward-backward single-source shortest paths algorithm. SIAM Journal on Computing 44 (2015). Section 10 of the preprint. \url{https://doi.org/10.1137/140970975}
+\bibitem{r8} B. Haeupler, R. Hlad\'ik, V. Rozho\v{n}, R. E. Tarjan, and J. T\v{e}tek. Bidirectional Dijkstra's algorithm is instance-optimal. SOSA, 203--215 (2025). \url{https://doi.org/10.1137/1.9781611978315.16}
+\bibitem{r9} M. Po\v{z}ar. On the instance optimality of bidirectional Dijkstra's algorithm. Preprint (2026). \url{https://arxiv.org/abs/2608.26952}
+\bibitem{r10} R. Fagin, A. Lotem, and M. Naor. Optimal aggregation algorithms for middleware. Journal of Computer and System Sciences 66, 614--656 (2003). \url{https://doi.org/10.1016/S0022-0000(03)00026-6}
+\bibitem{r11} E. Angriman, R. Becker, G. D'Angelo, H. Gilbert, A. van der Grinten, and H. Meyerhenke. Group-harmonic and group-closeness maximization -- approximation and engineering. ALENEX, 154--168 (2021). \url{https://doi.org/10.1137/1.9781611976472.12}
+\bibitem{r12} N. Haghtalab, S. Mackenzie, A. D. Procaccia, O. Salzman, and S. S. Srinivasa. The provable virtue of laziness in motion planning. ICAPS (2018). \url{https://arxiv.org/abs/1710.04101}
+\bibitem{r13} T. Erlebach, M. de Lima, N. Megow, and J. Schl\"oter. Sorting and hypergraph orientation under uncertainty with predictions. IJCAI (2023). Lemma 2.3. \url{https://ijcai.org/proceedings/2023/0619.pdf}
+\bibitem{r14} S. L. Bloom, Z. \'Esik, and W. Kuich. Partial Conway and iteration semirings. Preprint (2007). Definition 3.3 and Theorem 3.5. \url{https://arxiv.org/abs/0712.2952}
+\bibitem{r15} D. Hadwin, K. J. Harrison, and J. A. Ward. Rank-one completions of partial matrices and completely rank-nonincreasing linear functionals. Proceedings of the AMS 134, 2169--2178 (2006). \url{https://doi.org/10.1090/S0002-9939-06-08094-4}
+\end{thebibliography}
+\end{document}

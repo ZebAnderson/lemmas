@@ -8,6 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { catalog } from '../lib/practice.mjs';
+import * as probability from '../public/probability.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 function fixture() {
@@ -159,11 +160,66 @@ test('the atlas links every lesson and renders only real prerequisite edges', as
   assert.ok(result.includes('Inspect the check') && result.includes(first.statement));
   a.board();
   assert.ok(main.innerHTML.includes('class="pin solved" data-star="one-plus-one"'));
+  assert.match(main.innerHTML, /href="#\/probability"/);
+  context.location.hash = '#/guide';
+  a.router();
+  assert.match(main.innerHTML, /href="#\/probability"/);
+  context.location.hash = '#/probability';
+  a.router();
+  assert.match(main.innerHTML, /Here or <em>elsewhere\?<\/em>/);
+  assert.match(main.innerHTML, /P\(A\) ≤ 1\/3/);
+  assert.match(main.innerHTML, /150% across three spots/);
+  assert.match(main.innerHTML, /1\/20 \(5%\)/);
+  assert.match(main.innerHTML, /<h2>Proved<\/h2>/);
+  assert.doesNotMatch(main.innerHTML, /XP|Lean/);
   context.location.hash = '#/horizon';
   a.router();
   assert.match(main.innerHTML, /111 steps/);
   assert.match(main.innerHTML, /9,232/);
   assert.match(main.innerHTML, /general problem remains open/);
+});
+test('the spawn lab distinguishes a short proof, a false claim and an open range for every preset', () => {
+  const { context } = fixture();
+  const js = readFileSync(join(root, 'public/app.js'), 'utf8').replace(
+    /\nrouter\(\);\s*\/\/ @hosted:end\s*$/,
+    '',
+  );
+  const { spawnModel, spawnAnswer } = vm.runInContext(js + '\n({spawnModel,spawnAnswer});', context);
+  for (let n = 2; n <= 20; n++) {
+    for (const rule of ['equal', 'partial', 'chain', 'none']) {
+      for (let k = 1; k <= (rule === 'partial' ? n - 1 : 1); k++) {
+        // The most mass A can have is the reciprocal of this factor.
+        const factor = { equal: n, partial: k + 1, chain: (n + 1) / 2, none: 1 }[rule];
+        for (const [claim, d, strict] of [
+          [0, 2, true],
+          [1, 2, false],
+          [2, 4, true],
+          [3, 10, true],
+        ]) {
+          const model = spawnModel(n, rule, k, claim);
+          const html = spawnAnswer(model, probability);
+          const proved = strict ? factor > d : factor >= d;
+          const verdict = proved ? 'Proved' : rule === 'equal' ? 'Disproved' : 'Unresolved';
+          const ratio = rule === 'chain' ? 2 : 1;
+          const edges = proved ? (d - 1) * ratio + Number(strict) : (factor - 1) * ratio;
+          assert.ok(html.includes('<h2>' + verdict + '</h2>'), JSON.stringify({ rule, n, k, claim }));
+          assert.equal((html.match(/class="linked"/g) || []).length, edges);
+          assert.equal((html.match(/<li>P\(/g) || []).length, edges);
+          assert.doesNotMatch(html, /NaN|Infinity|undefined/);
+        }
+      }
+    }
+  }
+  assert.throws(() => spawnModel(1, 'equal', 1, 0));
+  assert.throws(() => spawnModel(5, 'other', 2, 0));
+  assert.throws(() => spawnModel(5, 'partial', 5, 0));
+  assert.throws(() => spawnModel(5, 'partial', 1, 4));
+  for (const check of ['verifyCertificate', 'verifyMinimum']) {
+    assert.throws(
+      () => spawnAnswer(spawnModel(20, 'equal', 2, 0), { ...probability, [check]: () => false }),
+      /failed verification/,
+    );
+  }
 });
 test('Collatz explorer computes exact integer steps and bounds its input', () => {
   const { context } = fixture();
