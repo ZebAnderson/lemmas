@@ -32,9 +32,16 @@ if (
 ) {
   throw Error('Check the boundaries of hosted-only code.');
 }
+const probability = read('public/probability.js').replace(/^export /gm, '');
+const startInLab = process.argv.slice(3).includes('--probability');
 const script = `'use strict';
 (()=>{
+${startInLab ? "if (!location.hash) location.hash='/probability';" : ''}
 const lessonData=${JSON.stringify(catalog)};
+const probabilityEngine=(()=>{
+${probability}
+return {prepareComparisons,certify,verifyCertificate,verifyMinimum,probabilityInterval}
+})();
 const kernel=(()=>{
 ${sources}
 return {check,leanSource}

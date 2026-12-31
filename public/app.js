@@ -136,7 +136,8 @@ function navigation() {
   const pages = [
     ['', 'Challenges', ['', 'proof']],
     ['map', 'Proof map', ['map']],
-    ['horizon', 'Open question', ['horizon']],
+    ['horizon', 'Collatz', ['horizon']],
+    ['probability', 'Probability', ['probability']],
     ['library', 'Library', ['library', 'work', 'user', 'result']],
     ['contribute', 'Contribute', ['contribute', 'queue', 'projects', 'task']],
   ];
@@ -279,6 +280,7 @@ function board() {
  <div class="between controls"><div class="tabs">${['All', ...new Set(S.lessons.map((l) => l.topic))].map((t) => btn('topic', (t === 'All' ? '' : icon(t, 15)) + t, 'chip' + (topic === t ? ' on' : ''), t)).join('')}</div>
  <div class="filter">${pick('Reward', ['All XP', '10–20 XP', '25–40 XP', '45+ XP'], reward)}${pick('Difficulty', ['All levels', ...levels], level)}${S.user ? pick('Progress', ['All progress', 'Unsolved', 'Solved'], status) : ''}</div></div>
  <div class="table" id="rows"></div>
+ <div class="epilogue"><div><div class="micro">Probability lab</div><h2>Here or elsewhere. Is it 50/50?</h2></div>${go('probability', smallStar + ' Explore spawn chances ' + icon('arrow'), 'text horizonlink')}</div>
  <div class="epilogue"><div><div class="micro">Open question &nbsp; / &nbsp; 01</div><h2>Does every path lead to one?</h2></div>${featureLink()}</div>`;
   rows();
 }
@@ -428,6 +430,190 @@ function horizon() {
       run();
     }),
   );
+}
+const probabilityGuide = () => `<h2>How much evidence is enough?</h2>
+  <p>In the ${go('probability', 'probability lab', 'link')}, two possible answers can have very different chances. See how few comparisons can prove an upper bound for a single spawn point. This experiment runs locally, separate from graded proofs.</p>`;
+
+const spot = (i) => String.fromCharCode(65 + i);
+const spawnRules = {
+  equal: 'All spots equally likely',
+  partial: 'Some at least as likely as A',
+  chain: 'A chain of comparisons',
+  none: 'No comparisons',
+};
+const spawnClaims = [
+  ['Below 50%', 2, true],
+  ['At most 50%', 2, false],
+  ['Below 25%', 4, true],
+  ['Below 10%', 10, true],
+];
+
+// Each edge gives a one-way lower bound. Equality needs both directions.
+function spawnModel(n, rule, known, claim) {
+  if (
+    !Number.isInteger(n) ||
+    n < 2 ||
+    n > 20 ||
+    !Object.hasOwn(spawnRules, rule) ||
+    !Number.isInteger(known) ||
+    known < 1 ||
+    known >= n ||
+    !Number.isInteger(claim) ||
+    !spawnClaims[claim]
+  )
+    throw Error('Check the spawn settings.');
+  const [, denominator, strict] = spawnClaims[claim];
+  const edges = [];
+  for (let i = 1; i < n; i++) {
+    if (rule === 'equal') edges.push([0, i, 1, 1], [i, 0, 1, 1]);
+    if (rule === 'partial' && i <= known) edges.push([0, i, 1, 1]);
+    if (rule === 'chain') edges.push([i - 1, i, 1, i === 1 ? 2 : 1]);
+  }
+  return { n, edges, threshold: [1, denominator], strict };
+}
+
+// Positions identify outcomes. Only arrows from the checked certificate are lit.
+function spawnPlot(n, steps) {
+  const used = new Set(steps.map(([, v]) => v));
+  const points = Array.from({ length: n }, (_, i) => {
+    if (n === 2) return [90 + 180 * i, 180];
+    if (!i) return [180, 180];
+    const t = (2 * Math.PI * (i - 1)) / (n - 1) - (n === 3 ? 0 : Math.PI / 2);
+    return [180 + 145 * Math.cos(t), 180 + 145 * Math.sin(t)];
+  });
+  const arrows = steps
+    .map(([u, v]) => {
+      const [x, y] = points[u],
+        [a, b] = points[v];
+      const angle = Math.atan2(b - y, a - x),
+        length = Math.hypot(b - y, a - x) - 20;
+      return `<g transform="translate(${x} ${y}) rotate(${(angle * 180) / Math.PI})"><path d="M${u ? 16 : 27} 0H${length}m-7 -4 7 4-7 4"/></g>`;
+    })
+    .join('');
+  const dots = points
+    .map(([x, y], i) => {
+      const cls = !i ? 'chosen' : used.has(i) ? 'linked' : 'other';
+      return `<g class="${cls}" transform="translate(${x} ${y})"><circle r="${i ? 16 : 27}"/><text y="6">${spot(i)}</text></g>`;
+    })
+    .join('');
+  return `<svg class="spawnPlot" viewBox="0 0 360 360" aria-hidden="true" focusable="false">
+    <circle class="orbit" cx="180" cy="180" r="145"/>${arrows}${dots}</svg>`;
+}
+
+function spawnAnswer(input, engine) {
+  const model = { ...input, ...engine.prepareComparisons(input) };
+  const result = engine.certify(model);
+  if (!engine.verifyCertificate(model, result) || !engine.verifyMinimum(model, result))
+    throw Error('The comparisons failed verification. No conclusion is available.');
+  const { bound, certificate, proved } = result;
+  const steps = certificate.map((i) => model.edges[i]);
+  const {
+    n,
+    strict,
+    threshold: [, d],
+  } = model;
+  // A separate pass for teaching. The certificate only uses the selected comparisons.
+  const { lower, upper } = engine.probabilityInterval(model);
+  const fraction = ([a, b]) => (b === '1' ? a : a + '/' + b);
+  const exact = fraction(lower) === fraction(upper);
+  const full = exact
+    ? fraction(lower) + (100 % n === 0 ? ' (' + 100 / n + '%)' : '')
+    : fraction(lower) + ' to ' + fraction(upper);
+  const excluded = strict
+    ? BigInt(lower[0]) * BigInt(d) >= BigInt(lower[1])
+    : BigInt(lower[0]) * BigInt(d) > BigInt(lower[1]);
+  const verdict = proved ? 'Proved' : excluded ? 'Disproved' : 'Unresolved';
+  const target = 100 / d;
+  // The presets use only unit and half weights, so these percentages are exact.
+  const multiple = Number(bound[1]) / Number(bound[0]);
+  const count = steps.length;
+  const comparisonCount = count + (count === 1 ? ' comparison' : ' comparisons');
+  let explanation;
+  if (proved && count === 2 && multiple === 3) {
+    const [b, c] = steps.map(([, v]) => spot(v));
+    explanation = `If A had a ${target}% chance, ${b} and ${c} would each need at least ${target}% too. That adds up to at least ${3 * target}% across three spots.`;
+  } else if (proved) {
+    const total = target * multiple;
+    explanation = `At ${target}%, A and the ${count === 1 ? 'linked spot' : 'linked spots'} would need at least ${total}% in total. ${total === 100 ? 'Any higher would put the total over 100%.' : 'Only 100% is available.'}`;
+  } else if (excluded) {
+    explanation = `All ${n} spots have equal chances. A’s chance is ${fraction(lower)}, ${n === d ? 'exactly ' + target + '%. The claim requires less.' : 'above ' + target + '%.'}`;
+  } else if (!count) {
+    explanation = `Counting ${n} spots tells us nothing about their relative chances. We need a rule connecting A to another spot.`;
+  } else {
+    explanation = `A can have a chance of ${fraction(bound)} or even zero. Both fit the rules. Stronger comparisons could settle the claim.`;
+  }
+  const links = steps
+    .map(([u, v, , den]) => `<li>P(${spot(v)}) ≥ P(${spot(u)})${den === 2 ? ' / 2' : ''}</li>`)
+    .join('');
+  return `<section class="chart">
+    <div class="spawnScene">${spawnPlot(n, steps)}
+    <div class="stack">
+      <div class="micro">Claim &nbsp; P(A) ${strict ? '&lt;' : '≤'} ${target}%</div>
+      <h2>${verdict}</h2>
+      <p>${explanation}</p>
+      <dl><dt>Bound from ${comparisonCount}</dt><dd>P(A) ≤ ${fraction(bound)}</dd>
+      <dt>${exact ? 'Exact chance' : 'Possible range'} using all the rules</dt><dd>${full}</dd></dl>
+    </div></div>
+    <div class="legend"><span>A · Chosen spot</span>${count ? '<span class="trail">→ Comparison used</span>' : ''}${count < n - 1 ? '<span>○ Unused spot</span>' : ''}</div>
+    </section>
+    <section class="box stack tight">
+    <div class="micro">${proved ? 'Proof using ' : 'Upper bound using '}${comparisonCount}</div>
+    <h2>Why this works</h2>
+    ${
+      count
+        ? `<p>Only one spot wins each round. The combined chance of ${count === 1 ? 'these two spots' : 'these ' + (count + 1) + ' spots'} is at least ${multiple} times the chance of A, and at most 1.</p>
+    <code>${multiple} × P(A) ≤ 1 &nbsp; ⇒ &nbsp; P(A) ≤ ${fraction(bound)}</code>
+    ${excluded ? `<p>To disprove the claim we also need the reverse comparisons. All ${n} chances are equal and add up to 1, so ${n} × P(A) = 1.</p>` : ''}
+    <details><summary>Inspect the comparisons</summary><ol>${links}</ol></details>`
+        : '<p>Without comparisons, the only upper bound is 1. A could take all the probability.</p>'
+    }
+    <p class="tiny">Lemmas checks the arithmetic in this browser using exact fractions. ${proved ? 'No smaller set of the supplied comparisons proves this claim.' : 'The full range shows which chances fit the rules.'}</p>
+    </section>`;
+}
+
+function probabilityLab(engine) {
+  const choices = (start, end, selected) =>
+    Array.from({ length: end - start + 1 }, (_, i) =>
+      opt(start + i, start + i, start + i === selected),
+    ).join('');
+  main.innerHTML = `<section class="field"><div class="eyebrow"><i></i>Probability lab</div>
+  <h1>Here or <em>elsewhere?</em></h1>
+  <p>You pick spot A before a round begins. The game chooses one spawn point. Either you land at A or you don’t. Can we rule out a 50/50 chance?</p></section>
+  <div class="spawnLayout">
+  <section id="spawnSettings" class="box stack" aria-label="Spawn settings">
+    <h2>Set the rules</h2>
+    <label>Spawn points<select id="spawnN">${choices(2, 20, 20)}</select></label>
+    <label>What we know<select id="spawnRule">${Object.entries(spawnRules)
+      .map(([key, name]) => opt(key, name))
+      .join('')}</select></label>
+    <label id="spawnPartial" hidden>Other spots at least as likely as A<select id="spawnKnown">${choices(1, 19, 2)}</select></label>
+    <p id="spawnFact">Every spot has the same chance. Each equality gives a comparison in both directions.</p>
+    <label>Claim about A’s chance<select id="spawnClaim">${spawnClaims.map(([name], i) => opt(i, name)).join('')}</select></label>
+    <hr><p>Try keeping 20 spots and comparing just two of them with A. What can you still prove?</p>
+  </section>
+  <div class="stack" id="spawnResult" aria-live="polite">${spawnAnswer(spawnModel(20, 'equal', 2, 0), engine)}</div></div>`;
+  main.querySelector('#spawnSettings')?.addEventListener('change', (e) => {
+    const n = Number($('#spawnN').value),
+      rule = $('#spawnRule').value;
+    const known = Math.min(n - 1, Number($('#spawnKnown').value));
+    if (e.target.id === 'spawnN') $('#spawnKnown').innerHTML = choices(1, n - 1, known);
+    $('#spawnPartial').hidden = rule !== 'partial';
+    const facts = {
+      partial: `${known === 1 ? 'B is' : known === 2 ? 'B and C are' : 'B through ' + spot(known) + ' are'} at least as likely as A. The exact chances are unknown.`,
+      chain:
+        'B is at least half as likely as A.' +
+        (n > 2 ? ' Each spot after B is at least as likely as the previous one.' : ''),
+      none: 'The game picks one spot. We know nothing about the weights it uses.',
+      equal: 'Every spot has the same chance. Each equality gives a comparison in both directions.',
+    };
+    $('#spawnFact').textContent = facts[rule];
+    try {
+      const model = spawnModel(n, rule, known, Number($('#spawnClaim').value));
+      $('#spawnResult').innerHTML = spawnAnswer(model, engine);
+    } catch (error) {
+      $('#spawnResult').innerHTML = `<div class="error" role="alert">${h(error.message)}</div>`;
+    }
+  });
 }
 function rows() {
   const q = query.toLowerCase().trim().replaceAll('×', '*');
@@ -864,6 +1050,7 @@ function guide() {
   <h2>What a pass means</h2><p>The server reads one tactic per line and checks a proof tree against a fixed lesson. It supports a small subset of Lean syntax, including natural-number equalities, logical steps and witnesses. A valid proof in full Lean may fall outside this subset. Arbitrary programs and new imports cannot run.</p>
   <p>${S.lean ? 'A second step reconstructs the source and asks Lean 4.36.0 to replay it with the standard library. The receipt records the version, source hash and reported axioms.' : 'This instance uses the practice checker alone. The Lean replay service is off. You can export your proof and check the generated source separately in Lean 4.36.0.'}</p>
   <p>Practice results do not certify the informal meaning of a theorem, originality, authorship or acceptance by Mathlib. The map shows learning prerequisites. Your export lists the rules used and the exact formal statement.</p>
+  ${probabilityGuide()}
   <h2>How credit works</h2><p>Each first success earns private practice XP. Disclose help from examples or AI when submitting. Public points come from accepted explanations. A steward reviews accuracy, usefulness, sources and attribution. Proposed lemmas are questions and earn no points. Practice XP and public points have no cash value.</p>
   <p>Contribute only material you can publish under CC BY 4.0. Keep private details out of your text. A signed-in reader can report a publication for review. Withdrawals keep a record and reverse the original points.</p>
   <div>${go('projects', 'Browse project tasks', 'link')}</div></div></article>`;
@@ -903,7 +1090,11 @@ async function router() {
       if (turn !== generation) return;
       mapPage(focus, routes.items);
     } else if (route === 'horizon') horizon();
-    else if (route === 'library') library();
+    else if (route === 'probability') {
+      const engine = await import('./probability.js');
+      if (turn !== generation) return;
+      probabilityLab(engine);
+    } else if (route === 'library') library();
     else if (route === 'result' && get(id)) resultPage(get(id));
     else if (route === 'projects') {
       const { projects } = await import('./projects.js');

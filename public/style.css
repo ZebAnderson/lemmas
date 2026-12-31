@@ -1605,6 +1605,114 @@ header a:focus-visible {
 .epilogue h2 {
   margin-top: 9px;
 }
+.epilogue + .epilogue {
+  border-top: 1px solid var(--line);
+}
+.spawnLayout {
+  display: grid;
+  grid-template-columns: minmax(270px, 32%) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.spawnLayout h2 {
+  margin: 0;
+}
+#spawnSettings select {
+  width: 100%;
+  min-height: 44px;
+}
+#spawnSettings p {
+  font-size: 14px;
+}
+.spawnScene {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(235px, 100%), 1fr));
+  gap: 18px;
+  align-items: center;
+  padding: clamp(18px, 2vw, 28px);
+}
+.spawnScene .stack {
+  gap: 12px;
+}
+.spawnScene .micro,
+.spawnScene dd {
+  color: #f4d69d;
+}
+.spawnScene p,
+.spawnScene dt {
+  color: #cddce6;
+}
+.spawnScene h2 {
+  font-size: clamp(36px, 4vw, 50px);
+}
+.spawnScene dl {
+  margin: 0;
+  padding-top: 2px;
+}
+.spawnScene dt {
+  font-size: 13px;
+  border-top: 1px solid #405565;
+  padding-top: 9px;
+}
+.spawnScene dd {
+  margin: 0;
+  font: 500 20px/1.6 var(--mono);
+}
+.spawnScene dd + dt {
+  margin-top: 10px;
+}
+.spawnPlot {
+  width: min(100%, 380px);
+  justify-self: center;
+}
+.spawnPlot .orbit {
+  fill: none;
+  stroke: #40566a;
+  stroke-dasharray: 2 5;
+}
+.spawnPlot path {
+  fill: none;
+  stroke: var(--brass);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.spawnPlot .chosen circle {
+  fill: var(--brass);
+}
+.spawnPlot .linked circle {
+  fill: #fff6df;
+}
+.spawnPlot .other circle {
+  fill: #102336;
+  stroke: #698498;
+  stroke-width: 1.5;
+}
+.spawnPlot text {
+  fill: var(--night);
+  font: 600 18px var(--mono);
+  text-anchor: middle;
+}
+.spawnPlot .other text {
+  fill: #c6d6e0;
+  font-weight: 400;
+}
+#spawnResult ol {
+  font: 14px/1.8 var(--mono);
+  margin: 0;
+}
+@media (max-width: 760px) {
+  .spawnLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #spawnSettings select {
+    font-size: 16px;
+  }
+}
+@media (max-width: 560px) {
+  .spawnScene .stack {
+    grid-row: 1;
+  }
+}
 .horizonlink {
   color: #705323;
 }

@@ -1,0 +1,278 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\title{Minimum comparison certificates for probability thresholds}
+\author{Lemmas project}
+\date{Working paper, version 2 $\cdot$ 31 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+How few comparisons prove that an outcome has probability below a threshold? For constraints $p_v \ge  w p_u$ with $0 < w \le  1$, we specialize classical shortest-path results to obtain a minimum proof at every threshold. Any positive lower bound needs at least $n-1$ comparisons. We then ask which parts of the graph an independent reader must inspect to rule out a shorter proof. When each query reveals a complete outgoing list and unread lists admit arbitrary additions, we characterize every list required for acceptance and give an auditor that reads exactly those lists. The exact threshold solver agreed with independent finite checks on 4,082,712 boundary queries. On 1,780 successful synthetic queries, deleting in reverse search order matched all minimum lengths. To certify minimum length, the auditor read 6.7\% fewer lists in total than a cutoff check with the same elementary size test.
+\end{abstract}
+\section{How much of a distribution do we need?}
+Choose a location $A$ before a game starts. The game assigns the player to exactly one of twenty locations. The question ``here or elsewhere?'' admits two answers. It says nothing about their relative likelihood. A uniform rule would give $A$ a chance of 1/20. Suppose we cannot inspect that rule. Can we still establish that the chance is below one half?
+
+Two comparisons suffice. If distinct locations $B$ and $C$ are each at least as probable as $A$, then
+
+\[1 \ge p_A + p_B + p_C \ge 3 p_A.\]
+One comparison alone permits half the mass on $A$ and half on a rival. Thus two is the smallest possible number of these comparisons for a strict bound. Replacing ``below'' with ``at most'' cuts the requirement to one. The number of locations has not changed.
+
+We count supplied inequalities, with nonnegativity and normalization free. A short proof may be easy to read but expensive to establish as shortest. Section 5 gives a sufficient check. Appendix A asks precisely which outgoing lists a reader must open to verify length alone.
+
+\textbf{Practical consequence.} The answer to the original question can be stored as a bit if it means ``does this model entail the claim?'' A user asking what could actually happen needs the range of compatible values too. We distinguish those interfaces throughout.
+
+\section{Comparisons, claims, and prior work}
+\subsection{A finite probability model}
+Let $V$ contain $n \ge 1$ mutually exclusive and exhaustive outcomes. Fix a target $r \in V$. A directed edge $e = (u,v)$ records a lower ratio constraint. We work with rational weights for computation, although the proofs allow real weights. Write $E$ for the list of $m$ indexed comparisons. For $F \subseteq E$ define
+
+\begin{equation}
+K(F) = \bigl\{p\ge 0 : \sum_{v\in V} p_v = 1,\quad p_v\ge w_e p_u\quad \forall e=(u,v)\in F\bigr\}.
+\end{equation}
+Each weight lies in $(0,1]$. Consequently the uniform distribution belongs to every $K(F)$, including in the presence of cycles. Self-loops supply no information. Parallel comparisons remain distinct input records. A zero probability at the source causes no division by zero because (1) uses multiplication.
+
+For a threshold $t \in (0,1]$, ask whether every member of $K(E)$ satisfies $p_r < t$ or, separately, $p_r \le t$. A certificate is a subset $F$ for which the same implication holds. Its size is $|F|$. We seek the minimum over all subsets. An inclusion-minimal set can be larger, even if deleting any one of its members invalidates the conclusion.
+
+For example, the negation of a strict threshold is $p_r \ge t$. Adding it as a fixed constraint turns a certificate into an infeasible subsystem of inequalities. The objective counts only the optional comparisons.
+
+The unit of explanation matters. An equality is represented by two directed comparisons. A sentence summarizing twenty inequalities is charged for the inequalities it supplies. Overlapping events cannot be counted as separate outcomes unless one first constructs a suitable disjoint partition.
+
+\subsection{Relation to existing results}
+Miranda and Destercke \cite{r1} study singleton orderings. Moral \cite{r2} uses maximum path products, also related to max algebra \cite{r3}. Shier \cite{r7} (Section 7) already obtains both sharp probability endpoints for positive masses. Reverse the arcs and reciprocate their weights to translate his convention. Section 3 includes zeros and unreachable outcomes.
+
+Negative logarithms give nonnegative shortest paths \cite{r4}. Boyd \cite{r8} studies fixed-size rooted trees. His proof of Theorem 4 compares ordered path lengths coordinate by coordinate. Applying $x \to  e^{-x}$ reverses each inequality. Theorem 4 below specializes that reasoning to probability bounds over arbitrary subsets. See also Szeszl\'er \cite{r9}, Theorem 16, on sums of monotone path costs.
+
+The cutoff test combines shortest-path verification \cite{r5}, clipped distance potentials as in Orlin and Ahuja \cite{r10}, and a sum of largest entries \cite{r11}. Kadzi\'nski et al. \cite{r12} distinguish irreducibility from minimum size in preference explanations. Funke et al. \cite{r6} study reachability in transition systems. Our edges compare masses within one distribution. We claim no priority for the underlying algorithms.
+
+\section{Sharp endpoints and an asymmetry}
+For a path, multiply its edge weights. The empty path has weight one. Write $d_v(F)$ for the maximum product from $r$ to $v$ using edges in $F$, and $b_v(F)$ for the maximum in the reverse direction, from $v$ to $r$. Missing paths have value zero. Removing cycles never decreases a product, so a simple path attains every positive maximum. Suppress $F$ when clear.
+
+\subsection{The largest possible target probability}
+\textbf{Lemma 1.} Put $S(F) = \sum _v d_v(F)$. The exact upper endpoint is
+
+\begin{equation}
+U(F)=\max_{p\in K(F)} p_r=\frac{1}{S(F)}.
+\end{equation}
+\textbf{Proof.} Chaining the comparisons on a path gives $p_v \ge d_v p_r$. Summing over distinct outcomes gives $1 \ge S(F) p_r$. Conversely, appending an edge to a best path gives $d_v \ge w_e d_u$ for every $e = (u,v) \in F$. Since $d_r = 1$, the vector $p_v = d_v / S(F)$ attains the bound. This also exhibits a countermodel whenever the upper endpoint fails a proposed inequality. \(\square\)
+
+Two different paths ending at the same vertex cannot be added. Both constrain the same probability. This is why summation enters only after maximization over paths.
+
+\subsection{The smallest possible target probability}
+\textbf{Proposition 2.} The lower endpoint $L(F)$ is zero if any $b_v = 0$. Otherwise
+
+\begin{equation}
+L(F)=\min_{p\in K(F)} p_r=\frac{1}{\sum_v (1/b_v)}.
+\end{equation}
+\textbf{Proof.} If $v$ cannot reach $r$, normalize the forward products rooted at $v$ as in Lemma 1. This feasible distribution gives $r$ no mass. Otherwise $p_r \ge b_v p_v$ for every $v$. Summing $p_v \le p_r / b_v$ proves the lower bound. Equality holds for masses proportional to $1 / b_v$, because $b_u \ge w_e b_v$ on every edge $u \to v$. \(\square\)
+
+\textbf{Corollary 3.} Whenever a positive lower bound is entailed, its minimum certificate size is exactly $n-1$. Every nonroot vertex needs a path to the root, hence an outgoing edge. A maximum-product tree in the reversed graph, restored to its original orientation, supplies all the best paths with exactly that many edges.
+
+Convexity makes every value between the two endpoints attainable. A strict upper claim is proved if $U < t$, disproved if $L \ge t$, and unresolved otherwise. For a weak upper claim the corresponding tests are $U \le t$ and $L > t$.
+
+\textbf{Example.} With twenty locations and only the comparisons $A \to B$ and $A \to C$ at weight one, the interval is $[0,1/3]$. Add the remaining outward unit edges and it becomes $[0,1/20]$. Adding the nineteen reverse unit comparisons fixes the probability at $1/20$. The strict half claim needed only the first two edges in all three models.
+
+\section{One optimal ordering for every budget}
+Run a maximum-product search from $r$. Settle the root with label one. A settled vertex offers each unsettled neighbor the product of its own label and their edge weight. Record the best offer and its generating edge. Repeatedly settle a vertex with the largest current offer until none remains. Discard outdated offers to a settled vertex. Ties may be resolved in any order among current offers.
+
+List the nonroot vertices in settlement order as $v_1,\ldots ,v_h$, with labels $a_1,\ldots ,a_h$. Write $T_k$ for the first $k$ recorded parent edges, and $T_0$ for the empty set. Each parent precedes its child, including on ties. The sequence excludes unreachable vertices.
+
+\textbf{Theorem 4 (simultaneous optimality).} For every integer $k \ge 0$, put $j = \min (k,h)$. Then
+
+\begin{equation}
+\min_{F\subseteq E,\ |F|\le k} U(F)=U(T_j)=\frac{1}{1+\sum_{i=1}^{j} a_i}.
+\end{equation}
+\textbf{Proof.} First, the labels are the true maximum products. If an unsettled vertex had a path better than the current largest offer, consider the first unsettled vertex on that path. Its settled predecessor would already have offered at least the whole path product, since every remaining factor is at most one. This contradicts maximality. Induction starts with the root. The labels therefore appear in nonincreasing order.
+
+An edge set of size at most $k$ reaches at most $k$ nonroot vertices. Indeed, each one needs a different final incoming edge. Its product cannot exceed its product in the full graph. The sum of all nonroot products is therefore at most the sum of the $j$ largest full-graph labels. Every vertex selected by the prefix retains its entire parent path in $T_j$. This realizes the sum and proves (4) by Lemma 1. \(\square\)
+
+\subsection{Stopping and reusing the search}
+For $p_r < t$, stop at the first prefix with $t (1 + \sum _{i=1}^{k} a_i) > 1$. For $p_r \le t$, permit equality. Check the empty prefix first. If no prefix passes, Lemma 1 yields a distribution violating the requested claim. The opposite universal claim still needs its own check.
+
+For example, take $r \to a$ with weight 3/4, $a \to b$ with weight 2/3, and $r \to c$ with weight 1/4. The successive upper bounds are 1, 4/7, 4/9, and 2/5. Two comparisons prove the strict half threshold. These same prefixes answer all other thresholds on this graph.
+
+Store the parent indices and cumulative masses once. Binary search takes $O(\log n)$ comparisons, plus $O(k)$ to copy a witness. If only a Boolean is needed, the final endpoint alone answers each query in one rational comparison.
+
+\textbf{Tie handling.} Sorting a finished list of products by vertex name can invalidate a prefix. On the path $r \to b \to a$ with both weights one, choosing the parent edge of $a$ alone reaches no new vertex from $r$. Breaking ties among vertices already offered a path preserves the proof.
+
+\section{Checking the proof and its minimum size}
+A reader may accept the comparisons yet distrust the search. We give two checks with different information requirements. Both assume the same indexed input, the same target, and exact arithmetic. Input validation is charged separately.
+
+\subsection{Local replay}
+Read the cited edge indices in order. Assign $z_r = 1$. For an edge $u \to v$, require an assigned parent and an unassigned child. Assign $z_v = w_e z_u$. Reject malformed citations and repeated children. Let $S$ be the sum of assigned values. Check the reported fraction $1/S$ and the requested strict or weak comparison directly. This takes $k$ edge reads. A successful proof is sound even if unseen edges are stronger. An unsuccessful local replay says only that this particular list is insufficient.
+
+\subsection{A cutoff check for global optimality}
+\textbf{Theorem 5.} Consider a successful nonempty tree of size $k$. Let $c$ be its smallest nonroot label. Set $q_v = z_v$ on the tree and $q_v = c$ everywhere else. Suppose
+
+\begin{equation}
+q_v\ge w_e q_u\qquad\forall e=(u,v)\in E\text{ with }q_u>c.
+\end{equation}
+If replacing $S$ by $S-c$ fails the stopping test, no certificate of size less than $k$ can succeed. Every first successful prefix from Theorem 4 passes both checks.
+
+\textbf{Proof.} For a remaining edge, $w_e q_u \le c \le q_v$, so (5) holds globally. Since $q_r = 1$, induction along paths gives $d_v(E) \le q_v$. Any smaller certificate reaches at most $k-1$ nonroot vertices. The sum of their labels plus one is at most $S-c$, by taking the largest $k-1$ nonroot entries of $q$. This proves minimality. For a search prefix, $q_v = \max (d_v(E),c)$, which satisfies (5). Removing the last label gives the preceding, unsuccessful sum. \(\square\)
+
+The empty proof needs no optimality check. For an exhausted search use zero outside the tree and check (5) with $c = 0$. Normalizing these labels now witnesses a feasible distribution for the whole graph, certifying tightness.
+
+\textbf{Scope of the checker.} This sufficient test can reject a shortest tree that gives a weaker bound than another tree of the same length. With three direct weights 1, 1, and 1/2, a unit edge and the half edge prove $p_r < 1/2$ with two citations. The omitted unit edge violates (5). The solver returns the two unit edges.
+
+\textbf{An unbounded gap.} For an integer $s \ge 3$, give a star two unit edges and $s$ further edges of weight $1/(s-1)$. Two unit edges prove the strict half claim optimally. The $s$ weak edges also prove it, yet deleting any one of them leaves exactly one unit of rival mass relative to the root. The ratio $s/2$ between an inclusion-minimal proof and a minimum proof is unbounded.
+
+Under random deletion on this star, all weak edges survive only if both unit edges go first. Otherwise one weak edge is deleted before the second unit edge can go, so at least one unit edge remains and a minimal set has size two. The expected size under a uniform ordering is therefore $2 + 2(s-2)/((s+2)(s+1))$. A large worst-case gap can coexist with a small mean gap.
+
+\section{Costs and boundaries of the result}
+\subsection{Proof size need not predict inspection cost}
+Assume an immutable adjacency index exposing complete outgoing lists. Let $A$ be the number of entries scanned before stopping. A binary heap with stale offers discarded on removal takes $O((A+1) \log (A+2))$ abstract rational operations and comparisons for search, including at most $A+1$ pushes. Reading, checking, and indexing the raw graph takes $O(n+m)$ work for $m$ edges. The optimality audit costs $O(k + \sum _{u:q_u>c} \deg ^{+}(u))$ edge operations after indexing.
+
+The operation count treats fraction reduction as a unit. Its integer cost varies with operand size. With at most $B$ bits per input numerator and denominator, a product on a simple path needs $O(nB)$ bits. For a tree, the product of all its edge denominators gives a common denominator for every path label. Its sum therefore needs only $O(nB + \log n)$ bits after reduction. Storing every prefix fraction can still require quadratic space in bits for fixed $B$.
+
+\textbf{Proposition 6.} Without a trusted summary of weights, auditing a three-edge proof can require inspecting every edge. Consider a known star with $m \ge 3$ outward edges of weight 2/5. For a strict half threshold, two edges yield total mass 9/5 and three yield 11/5. Changing any one unseen edge to weight one makes two edges sufficient. A deterministic exact auditor cannot distinguish these inputs while leaving even one weight unread. The same three citations suffice for local validity on the original star.
+
+\subsection{A threshold-specific extension}
+Replace each product constraint by $p_v \ge f_e(p_u)$ for a continuous nondecreasing function on $[0,1]$ satisfying $0 \le f_e(x) \le x$. Start the root at $x$, compose functions along paths, and take the maximum at each destination. Denote the resulting sum by $H_F(x)$. Cycles can be removed by monotonicity, so the finitely many simple paths suffice. The sum is continuous and strictly increasing because the root contributes $x$. Also $H_F(0) = 0$ and $H_F(1) \ge 1$.
+
+The unique solution of $H_F(x) = 1$ is the upper endpoint. The path values at that solution are feasible by extension along every edge. Any larger root mass forces a sum above one. At a fixed threshold $t$, the proof of Theorem 4 maximizes $H_F(t)$ for each budget by the same offer rule using $f_e$ in place of multiplication. Thus $H_F(t) > 1$ certifies a strict bound. The ordering can now depend on $t$. This extension is theoretical and is outside the implemented ratio solver.
+
+For instance, the two offers $x/2$ and $\max (0,x-1/5)$ switch order at $x = 2/5$. Homogeneous ratio comparisons avoid this dependence because all offers scale by the same positive factor when the threshold changes. With $y=1-x$, the map $y \to  1-f_e(1-y)$ is nondecreasing and at least $y$. The traversal is a unary case of Knuth's generalized search \cite{r13}.
+
+\section{Computational evaluation}
+\subsection{Exhaustive checks}
+The implementation uses reduced integer fractions. We compared direct and compiled answers with an independent enumeration of all simple paths on small graphs. Multiplying every product by $q^{n-1}$ makes the oracle integral when weights have common denominator $q$. For each budget the oracle takes the best mass over all one-edge deletions, memoized by graph. It includes the graph itself when within budget. This covers every subset without assuming a tree is optimal.
+
+We tested both relations at every distinct optimal endpoint, including the empty certificate and the unattainable strict endpoint. For three vertices we additionally enumerated the intersections of normalization with two active constraints, retained feasible vertices, and compared both extrema. Every query matched for proof existence, minimum size when proved, and returned bound. Both replay checks accepted all generated results.
+
+\begin{center}\begin{minipage}{\linewidth}\small
+Table 1. Complete directed graph families. Each nonloop arc may also be absent.\par\smallskip
+\centering\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}\toprule
+Outcomes & Allowed weights & Graphs & Queries & Mismatches \\
+\midrule
+3 & 1/3, 1/2, 2/3, 1 & 15,625 & 89,250 & 0 \\
+4 & 1/2, 1 & 531,441 & 3,993,462 & 0 \\
+\bottomrule\end{tabular*}
+\end{minipage}\end{center}
+\subsection{A baseline that removes redundant evidence}
+For each row below we generated 128 graphs, each with a random Hamiltonian cycle and distinct additional out-neighbors to reach degree $D$. We drew weights uniformly from the four positive quarters, then shuffled edges. Each graph received three strict thresholds (1/2, 1/8, 1/32). A fixed xorshift32 stream used seed 1,996,709.
+
+The baseline starts with the full maximum-product tree. Visit nonroot vertices in a random order shared across the three queries. Remove the incoming edge and active subtree whenever the remainder still proves the claim. A rejected deletion stays infeasible as the tree shrinks. We checked that every surviving leaf was necessary. This gives an inclusion-minimal comparator and uses one order per graph.
+
+\begin{center}\begin{minipage}{\linewidth}\small
+Table 2. Totals on proved queries. Wins count strictly shorter certificates.\par\smallskip
+\centering\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}\toprule
+n & D & Proved / 384 & Minimum & Deletion & Wins \\
+\midrule
+32 & 2 & 198 & 1,509 & 1,691 & 84 \\
+32 & 8 & 256 & 1,326 & 1,334 & 7 \\
+128 & 2 & 254 & 3,441 & 4,875 & 147 \\
+128 & 8 & 384 & 5,633 & 5,757 & 93 \\
+512 & 2 & 304 & 14,131 & 23,767 & 208 \\
+512 & 8 & 384 & 5,631 & 5,744 & 92 \\
+\midrule
+Total &  & 1,780 & 31,671 & 43,168 & 631 \\
+\bottomrule\end{tabular*}
+\end{minipage}\end{center}
+\textbf{Ordered deletion.} Start from the same tree and visit vertices in reverse settlement order. Until the first failed deletion, each removed vertex is a leaf of smallest remaining mass. Every later deletion would remove at least that much. The surviving prefix therefore has minimum length. This matched all 1,780 proofs (31,671 edges). The 26.6\% aggregate saving over random order reflects that choice of order. Ordered deletion still constructs the full tree.
+
+\section{What does a short answer cost?}
+The minimum tree tied random deletion on 1,149 proved queries. On the other 631 it used up to 180 fewer edges. The aggregate saving was 37.1\% at degree two and 1.9\% at degree eight. These are descriptive comparisons on this generator.
+
+Across 2,304 queries, the 1,780 successful searches scanned 138,882 adjacency entries. Replaying their proofs read 31,671 cited edges. Verifying optimality required 36,280 additional adjacency reads. The 524 searches that did not establish the claim exhausted their graphs and scanned 159,872 entries. We count these failures even when a lower bound could settle the reverse claim.
+
+\begin{center}\begin{minipage}{\linewidth}\small
+Table 3. Work for the same three thresholds on 768 graphs. Each row includes one common index pass of 860,160 edges in the last column.\par\smallskip
+\centering\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}\toprule
+Search schedule & Search scans & Including index \\
+\midrule
+Full search for every query & 2,580,480 & 3,440,640 \\
+One full search per graph & 860,160 & 1,720,320 \\
+Fresh prefix for each query & 298,754 & 1,158,914 \\
+Shared prefix to hardest threshold & 243,694 & 1,103,854 \\
+\bottomrule\end{tabular*}
+\end{minipage}\end{center}
+The last row follows from nesting and sums scans for the 1/32 queries. Counts omit heap operations, rational arithmetic, output copying, and audits. Caching the full traversal is the relevant comparison for a reusable graph.
+
+\subsection{Local timing experiment}
+We timed 16 separate 512-vertex graphs of outdegree eight on an Intel Core Ultra 9 285K under Windows x64 with Node 24.13.0. A fixed cycle, extra random arcs, and quarter weights used a separate linear congruential stream (seed 48,271). All 48 strict queries succeeded. After three warm-ups we rotated job order across 15 batches. Each batch used 96 to 24,576 calls per job. We report the median and the fourth and twelfth ordered batch means. They measure throughput in a warm loop.
+
+\begin{center}\begin{minipage}{\linewidth}\small
+Table 4. Microseconds per call. Compiled lookup includes copying the selected indices.\par\smallskip
+\centering\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}\toprule
+Operation & Median & Middle range \\
+\midrule
+Validate and index raw graph & 667.0 & 642.3 to 717.1 \\
+Compile all prefixes after indexing & 780.5 & 748.4 to 886.8 \\
+Search including raw input & 771.8 & 691.9 to 785.6 \\
+Search after indexing & 26.17 & 22.47 to 28.13 \\
+Cached endpoint, Boolean only & 0.0054 & 0.0051 to 0.0057 \\
+Compiled lookup with certificate & 0.232 & 0.225 to 0.322 \\
+Local replay on indexed graph & 1.90 & 1.73 to 2.39 \\
+Replay and optimality audit & 2.84 & 2.55 to 3.63 \\
+\bottomrule\end{tabular*}
+\end{minipage}\end{center}
+\section{Interpretation and limits}
+For a fixed target, a cached upper endpoint is sufficient for a Boolean response. Retaining the whole sequence buys an explanation at the requested threshold. With the medians in Table 4, the extra compilation work offsets roughly 30 indexed searches at this query mix. That estimate divides 780.5 by the difference between 26.17 and 0.232. For the three repeated thresholds in the benchmark, memoizing three answers is also possible. The estimate ignores invalidation, memory pressure, and audits.
+
+\textbf{When nesting fails.} Allow a factor above one. On the acyclic graph $r \to a$ of weight 1, $r \to b$ of weight 1/2, and $b \to c$ of weight 4, the best single edge points to $a$ and gives an upper bound of 1/2. The best pair forms the path to $c$ and gives 2/7. Any pair containing the best single edge gives at best 2/5. Even on a feasible graph the optimal sets need not nest. Unequal costs, joint events, and noisy comparisons also fall outside Theorem 4.
+
+\textbf{What remains open.} A source may be wrong about how a game assigns locations. A valid proof cannot repair that error. A practical evaluation should measure the cost and reliability of obtaining comparisons, test changing inputs, and compare explanations with human judgments of usefulness. No language model, real gameplay, or network request was timed. The experiments support a narrow claim about exact inference given explicit premises.
+
+\subsection*{What must the reader inspect?}
+
+Two tasks differ even on a three-edge star. Let the three weights be 0.45, 0.40, and 0.30. Their sum exceeds one, proving $p_r < 1/2$. Once the root list has been read, every other path has product at most 0.45. Two comparisons can therefore add at most 0.90 to the root mass. No further list is needed to verify length. The cutoff in Section 5 would also open the two lists above 0.30 to check the quality of the labels.
+
+We ran both checks on the 1,780 successful queries of Table 2. The cutoff test opened 17,513 lists. For a strict $1/d$ query, $d-1$ comparisons cannot suffice even with unit weights. Applying this size check first reduces the baseline to 17,042 lists. Appendix A used 15,897 lists (6.7\% fewer), improving 234 cases and tying the others. All 1,230 cases needing no lists follow from the elementary size check alone.
+
+The comparison counts outgoing lists after local replay. Degree is fixed by the generator but hidden from the auditor. The reference code scans a map to select the largest offer. These counts measure information access only. The timing study and the 4,082,712 boundary queries exclude this audit. Separate small tests enumerate all subsets of rows and fill every unread row with unit arcs to test necessity independently.
+
+The distinction matters in applications. An indexed service may expose degrees or reverse links. A reviewer may know in advance that every location has exactly three alternatives. Each fact restricts how an unread list could change. Appendix A makes no optimality claim with such information.
+
+\textbf{Conclusion.} For the stated model, one search gives the strongest upper bound for every number of cited facts. A reader can check a successful proof using those facts alone. Checking whether fewer would do can require the entire input.
+
+\subsection*{Reproducibility and disclosure}
+The Lemmas project includes the solver, finite oracle, experiment scripts, seeds, and timing samples under the paths listed in the companion README. The interactive lab checks exact fractions separately from its Lean lessons. This working paper and the implementation were prepared with AI assistance. The proofs are mathematical arguments and have not been checked by a proof assistant or peer reviewed.
+
+\appendix
+\section{Which lists must an auditor open?}
+\textbf{Access model.} The auditor knows $n$, the target, the query, and an authentic parent-first tree of $k$ cited comparisons. Each further query discloses one complete outgoing list, called a row, at unit cost. Every unread row can contain arbitrary additional arcs, including parallel unit arcs. No degree, edge count, reverse index, or other summary is visible. The auditor must be correct on all such inputs. There is no promise about how the tree was chosen.
+
+Replay the tree first and reject an insufficient proof. The empty successful proof is minimum. For $k \ge  1$ let $j=k-1$. Say that mass $M$ passes if $tM>1$ for a strict query, or $tM\ge 1$ for a weak one. Write $a_1,\ldots ,a_j$ for the largest nonroot path products in the full graph, in settlement order. They exist because the cited tree reaches $k$ vertices besides the root. Define
+
+\[H(s) = 1 + \sum _{i=1}^{j} \max(a_i,s).\]
+
+\textbf{Proposition 7.} On every genuinely shortest submitted tree, the rows that every deterministic exact auditor must open are precisely those of vertices $u$ for which $H(d_u(E))$ passes. One auditor reads just these rows. It decides minimum length even for trees that do not maximize mass at their budget. The optimality assertion concerns acceptance only.
+
+\textbf{Sufficiency.} Independently run the search of Section 4. Before opening a row, let $s$ be the largest remaining offer, initially one at the root. With $\ell $ nonroot products already settled, test
+
+\[B = 1 + \sum _{i=1}^{\ell } a_i + (j-\ell )s.\]
+
+If $B$ fails, accept. No unsettled vertex can have product above $s$, by the first unsettled vertex argument. Otherwise settle the next vertex. Count the root only once. Reject as soon as the actual cumulative mass passes with at most $j$ nonroot vertices. If neither decision applies, open the row and update the offers. At the last slot the bound equals the actual mass after settlement, so a decision is inevitable. For $j=0$ test one directly.
+
+On a minimum instance the top $j$ mass fails. At every tested offer, $B=H(s)$ because earlier products are at least $s$ and all remaining products are at most $s$. Successive maxima cannot increase. Thus precisely the stated rows are opened, including all or none of each tie.
+
+\textbf{Necessity.} Suppose an accepting auditor omits such a row $u$. Set $s=d_u(E)$. Since $H(0)$ fails and $H(s)$ passes, at least one of the first $j$ products is below $s$. Thus $u$ is the root or among the first $j$ vertices. Among the first $j$ vertices keep the parent edge of each with product at least $s$. Their paths are intact because ancestors have no smaller product. For every lighter vertex in this prefix, add a unit arc from $u$ to that vertex in the unread row and choose it in place of its parent edge. All original arcs stay in the graph.
+
+The chosen $j$ comparisons have mass $H(s)$ and succeed. Disclosed rows and citations stay fixed. The auditor would accept a nonminimum tree, a contradiction. \(\square\)
+
+The stopping argument is related to threshold aggregation \cite{r14}. The proof uses a shortcut in an unobserved part of a graph as in \cite{r15}. Access assumptions matter \cite{r16}. Here one outgoing row can improve several path products at once. The argument is independent of earlier instance-optimality claims.
+
+\begin{thebibliography}{99}
+\bibitem{r1} E. Miranda and S. Destercke. Extreme points of the credal sets generated by comparative probabilities. Journal of Mathematical Psychology 64--65, 44--57 (2015). \url{https://doi.org/10.1016/j.jmp.2014.11.004}
+\bibitem{r2} S. Moral. Desirable gambles based on pairwise comparisons. International Journal of Approximate Reasoning 169, 109180 (2024). \url{https://doi.org/10.1016/j.ijar.2024.109180}
+\bibitem{r3} S. Sergeev, H. Schneider, and P. Butkovi\v{c}. On visualization scaling, subeigenvectors and Kleene stars in max algebra. Linear Algebra and its Applications 431, 2395--2406 (2009). \url{https://doi.org/10.1016/j.laa.2009.03.040}
+\bibitem{r4} E. W. Dijkstra. A note on two problems in connexion with graphs. Numerische Mathematik 1, 269--271 (1959). \url{https://doi.org/10.1007/BF01386390}
+\bibitem{r5} R. M. McConnell, K. Mehlhorn, S. N\"{a}her, and P. Schweitzer. Certifying algorithms. Computer Science Review 5, 119--161 (2011). \url{https://doi.org/10.1016/j.cosrev.2010.09.009}
+\bibitem{r6} F. Funke, S. Jantsch, and C. Baier. Farkas certificates and minimal witnesses for probabilistic reachability constraints. TACAS, LNCS 12078, 324--345 (2020). \url{https://doi.org/10.1007/978-3-030-45190-5_18}
+\bibitem{r7} D. R. Shier. Network modelling. Handbook on Modelling for Discrete Optimization, 129--149 (2006). Section 7, 141--144. \url{https://doi.org/10.1007/0-387-32942-0_5}
+\bibitem{r8} E. Andrew Boyd. A combinatorial abstraction of the shortest path problem and its relationship to greedoids. Rice University, Technical Report 88-7 (1988). Proof of Theorem 4. \url{https://repository.rice.edu/bitstreams/2ab8736e-df25-4a64-8352-059f37189840/download}
+\bibitem{r9} D. Szeszl\'er. New polyhedral and algorithmic results on greedoids. Mathematical Programming 185, 275--296 (2021). \url{https://doi.org/10.1007/s10107-019-01427-7}
+\bibitem{r10} J. B. Orlin and R. K. Ahuja. New scaling algorithms for the assignment and minimum mean cycle problems. Mathematical Programming 54, 41--56 (1992). Section 3.2. \url{https://doi.org/10.1007/BF01586040}
+\bibitem{r11} W. Ogryczak and A. Tamir. Minimizing the sum of the k largest functions in linear time. Information Processing Letters 85, 117--122 (2003). \url{https://doi.org/10.1016/S0020-0190(02)00370-8}
+\bibitem{r12} M. Kadzi\'nski, S. Corrente, S. Greco, and R. S{\l}owi\'nski. Preferential reducts and constructs in robust multiple criteria ranking and sorting. OR Spectrum 36, 1021--1053 (2014). \url{https://doi.org/10.1007/s00291-014-0361-z}
+\bibitem{r13} D. E. Knuth. A generalization of Dijkstra's algorithm. Information Processing Letters 6, 1--5 (1977). \url{https://doi.org/10.1016/0020-0190(77)90002-3}
+\bibitem{r14} R. Fagin, A. Lotem, and M. Naor. Optimal aggregation algorithms for middleware. Journal of Computer and System Sciences 66, 614--656 (2003). \url{https://doi.org/10.1016/S0022-0000(03)00026-6}
+\bibitem{r15} B. Haeupler, R. Hlad\'ik, V. Rozho\v{n}, R. E. Tarjan, and J. T\v{e}tek. Bidirectional Dijkstra's algorithm is instance-optimal. SOSA, 203--215 (2025). Section 4. \url{https://doi.org/10.1137/1.9781611978315.16}
+\bibitem{r16} M. Po\v{z}ar. On the instance optimality of bidirectional Dijkstra's algorithm. Preprint (2026). Section 3. \url{https://arxiv.org/abs/2608.26952}
+\end{thebibliography}
+\end{document}

@@ -8,6 +8,8 @@ You know that **1 + 1 = 2**. Can you prove it?
 
 Each of the 32 stars opens a lesson. Follow a path through arithmetic, logic, parity, and divisibility. By the last lesson you can prove that a common divisor of two numbers also divides their sum. Then explain one of the steps to the next person.
 
+**How much evidence rules out a 50/50 chance?** Open **Probability** in either the local or offline edition. Change the spawn rules, inspect a shortest proof, and compare its bound with the full range of possible probabilities. [Read the working paper (PDF)](research/probability/Minimum-Comparison-Certificates.pdf) or [reproduce the experiments](research/probability/README.md).
+
 [Contribute](CONTRIBUTING.md) · [Architecture](docs/architecture.md) · [Verification](lean/README.md) · [Public receipts](docs/receipts.md) · [Cloudflare](cloudflare/README.md) · [Self-hosting](docs/hosting.md) · [MIT license](LICENSE)
 
 ## Run locally

@@ -14,7 +14,8 @@ function navigation() {
   $('nav').innerHTML = [
     ['', 'Challenges'],
     ['map', 'Proof map'],
-    ['horizon', 'Open question'],
+    ['horizon', 'Collatz'],
+    ['probability', 'Probability'],
     ['library', 'Library'],
     ['guide', 'Guide'],
   ]
@@ -44,6 +45,7 @@ function router() {
     proof(get(id));
   } else if (route === 'map') mapPage(get(id) || get('even-plus-even'));
   else if (route === 'horizon') horizon();
+  else if (route === 'probability') probabilityLab(probabilityEngine);
   else if (route === 'library')
     main.innerHTML =
       header('Proof library', 'Open a lesson and expand its worked example to study each step.') +
@@ -51,7 +53,7 @@ function router() {
       S.lessons.map((l) => card(l, 'proof')).join('') +
       '</div>';
   else if (route === 'guide')
-    main.innerHTML = `<div class="article stack">${header('The proof atlas', 'The four orbits on the home page correspond to four subjects. Each hollow marker opens a lesson. Solve it to light its star.')}<div class="box stack"><h2>Try your first proof</h2><p>Open One plus one. Choose <code>rfl</code> and press Check proof. Both sides simplify to the same value. In harder lessons, use the hints and worked examples to learn each new step.</p><h2>What gets checked?</h2><p>Lemmas validates each step against the lesson goal using a restricted set of practice rules. It cannot run arbitrary programs. You can download the reconstructed Lean 4 source after solving a goal. This edition does not run Lean itself.</p><h2>Where is my work?</h2><p>Progress and drafts stay in this browser when local storage is available. They never sync to a server. Download any proof you want to keep. Accounts and publishing require the hosted edition.</p><div>${go('proof/one-plus-one', 'Start practicing')}</div></div></div>`;
+    main.innerHTML = `<div class="article stack">${header('The proof atlas', 'The four orbits on the home page correspond to four subjects. Each hollow marker opens a lesson. Solve it to light its star.')}<div class="box stack"><h2>Try your first proof</h2><p>Open One plus one. Choose <code>rfl</code> and press Check proof. Both sides simplify to the same value. In harder lessons, use the hints and worked examples to learn each new step.</p><h2>What gets checked?</h2><p>Lemmas validates each step against the lesson goal using a restricted set of practice rules. It cannot run arbitrary programs. You can download the reconstructed Lean 4 source after solving a goal. This edition does not run Lean itself.</p>${probabilityGuide()}<h2>Where is my work?</h2><p>Progress and drafts stay in this browser when local storage is available. They never sync to a server. Download any proof you want to keep. Accounts and publishing require the hosted edition.</p><div>${go('proof/one-plus-one', 'Start practicing')}</div></div></div>`;
   else board();
   document.title = (main.querySelector('h1')?.textContent || 'Practice') + ' · Lemmas';
   window.scrollTo(0, 0);

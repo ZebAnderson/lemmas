@@ -2,6 +2,7 @@
 *.ttf binary
 *.woff binary
 *.png binary
+*.pdf binary
 *.svg text eol=lf
 public/orbit.svg linguist-generated=true
 docs/atlas.svg linguist-generated=true
