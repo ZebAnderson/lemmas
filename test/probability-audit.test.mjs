@@ -47,6 +47,7 @@ function check(query, extras = []) {
   };
   const { minimum, rows } = auditLength({ ...query, readRow });
   assert.deepEqual(rows, calls);
+  if (shorter(query, certificate)) assert.deepEqual(calls, [], 'a known shortcut costs no probes');
   assert.equal(new Set(calls).size, calls.length);
   assert.ok(calls.every((i) => Number.isInteger(i) && i >= 0 && i < n));
 
@@ -74,6 +75,16 @@ function check(query, extras = []) {
   if (minimum) assert.equal(calls.length, optimum);
   return minimum ? rows.toSorted((a, b) => a - b) : false;
 }
+
+test('a known shortcut can omit a citation in the middle', () => {
+  const certificate = [
+    [0, 1, 1, 2],
+    [0, 2, 1, 4],
+    [1, 3, 1, 1],
+  ];
+  // The first two comparisons give mass 1.75. First and last give 2.
+  assert.equal(check({ n: 4, certificate, threshold: [1, 2], strict: false }), false);
+});
 
 test('trusted comparisons can certify minimum length without opening any row', () => {
   const one = [0, 1, 1, 1];

@@ -22,6 +22,12 @@ const controls = {
   zeroRows: 0,
   cutoffRowsWithSizeCheck: 0,
   fewerAfterSizeCheck: 0,
+  precedingRows: 0,
+  fewerThanPreceding: 0,
+  sharedRows: 0,
+  perThreshold: Object.fromEntries(
+    denominators.map((d) => [d, { cases: 0, zero: 0, cutoff: 0, preceding: 0, length: 0, improved: 0 }]),
+  ),
 };
 
 // xorshift32 with one stream, in the loop order below, for graph generation
@@ -91,7 +97,7 @@ function fullTree(graph) {
 }
 
 // For these strict queries, predict every necessary row from the full model
-// using Appendix A. Only the harness can see the full model and its degrees.
+// using the mandatory-row criterion. Only the harness sees the full model.
 function checkRows(tree, model, result, target, cutoffRows) {
   const { n, edges, threshold, strict } = model;
   const certificate = result.certificate.map((i) => edges[i]);
@@ -129,7 +135,34 @@ function checkRows(tree, model, result, target, cutoffRows) {
   assert.equal(calls.length === 0, certificate.length <= threshold[1]);
   controls.cutoffRowsWithSizeCheck += withSizeCheck;
   controls.fewerAfterSizeCheck += Number(calls.length < withSizeCheck);
+  // Stronger baseline on canonical witnesses. Certify the preceding (k-1)
+  // prefix, rather than all k. Labels clipped from below at a_j dominate
+  // every path when all arcs from higher sources respect the inequalities.
+  let preceding = 0;
+  if (withSizeCheck) {
+    const floor = top.at(-1);
+    const q = Array(n).fill(floor);
+    q[0] = tree.scale;
+    for (const [i, label] of top.entries()) q[certificate[i][1]] = label;
+    for (const [u, value] of q.entries()) {
+      if (value <= floor) continue;
+      preceding++;
+      for (const [, v, a, b] of tree.outgoing[u]) assert.ok(q[v] * BigInt(b) >= value * BigInt(a));
+    }
+    assert.ok(top.reduce((m, x) => m + x, tree.scale) <= target);
+  }
+  assert.ok(calls.length <= preceding && preceding <= withSizeCheck);
+  controls.precedingRows += preceding;
+  controls.fewerThanPreceding += Number(calls.length < preceding);
+  const bin = controls.perThreshold[threshold[1]];
+  bin.cases++;
+  bin.zero += Number(calls.length === 0);
+  bin.cutoff += withSizeCheck;
+  bin.preceding += preceding;
+  bin.length += calls.length;
+  bin.improved += Number(calls.length < preceding);
   for (const u of calls) controls.lengthEntries += tree.outgoing[u].length;
+  return calls;
 }
 
 // Delete a tree edge, together with everything it disconnects, whenever the
@@ -193,6 +226,8 @@ function study(n, degree) {
   for (let trial = 0; trial < replicates; trial++) {
     const graph = sample(n, degree);
     const tree = fullTree(graph);
+    const union = new Set();
+    let largest = 0;
     for (const row of rows) {
       const model = { ...graph, threshold: [1, row.d], strict: true };
       const stats = {},
@@ -231,13 +266,17 @@ function study(n, degree) {
       const ordered = reverseDelete(tree, target, tree.lastFirst);
       assert.equal(ordered.size, k);
       controls.orderedDeletionEdges += ordered.size;
-      checkRows(tree, model, result, target, minimum.scanned / degree);
+      const read = checkRows(tree, model, result, target, minimum.scanned / degree);
+      largest = Math.max(largest, read.length);
+      for (const u of read) union.add(u);
       const rev = row.reverseOnProved;
       rev.edges += baseline.size;
       rev.branchVisits += baseline.visits;
       rev.longer += Number(baseline.size > k);
       rev.maxExcess = Math.max(rev.maxExcess, baseline.size - k);
     }
+    assert.equal(union.size, largest);
+    controls.sharedRows += union.size;
   }
   return { n, degree, indexPassEdges: n * degree * replicates, rows };
 }

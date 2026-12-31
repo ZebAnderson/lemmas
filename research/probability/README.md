@@ -1,29 +1,49 @@
-# Minimum comparison certificates for probability thresholds
+# Which comparisons must an auditor read?
 
-Pick a spawn point before a game starts. Two other spots are each at least as likely. Those two facts imply a chance of at most 1/3, even when the total number of spots is unknown. With just one such comparison, 1/2 is still possible.
+[Working paper, version 3 (PDF)](Minimum-Comparison-Certificates.pdf) · [LaTeX source](Minimum-Comparison-Certificates.tex) · [Exact auditor](row-audit.mjs)
 
-[Read the working paper (PDF)](Minimum-Comparison-Certificates.pdf) · [LaTeX source](Minimum-Comparison-Certificates.tex)
+A player names one spawn location. Three other locations are at least 45%, 40%, and 30% as likely as that one. Their combined relative weight exceeds one. Those three comparisons prove that the selected location's probability is below half.
 
-Version 2 treats the shortest proof as an application of established results. Appendix A investigates a separate question. Given a valid proof, which additional lists of comparisons must an independent auditor inspect to know that no shorter proof exists?
+**Could two comparisons from anywhere in the database do the job?** If the target's entire outgoing list contains just these three facts, every path out has weight at most 0.45. Two facts can add at most 0.90. Checking that one complete list proves the three citations are necessary in number, even if other three-fact proofs exist.
 
-All results are conditional on the supplied premises. This is a working paper with mathematical proofs, pending peer review and formal verification. AI assistance was used for the paper, software, evaluation, and review.
+## The research question
 
-## What prior work covers
+Each probe reveals a complete outgoing list (a row). The submitted tree of comparisons is known to be authentic. No degrees, reverse links, row lengths, or claim about the solver's choices are supplied. An unread row may contain additional unit-weight comparisons, including parallel arcs. This assumption is about what the auditor knows. The supplied facts themselves could still be wrong about the world.
 
-- **Probability bounds.** [Shier (2006), Section 7](https://doi.org/10.1007/0-387-32942-0_5) gives both normalized path formulas for positive probabilities. Reversing the arcs and taking reciprocal weights translates his convention. Our model also allows zero probabilities. A positive lower bound requires a path from every outcome to the target, hence at least one outgoing comparison per other outcome.
-- **One order for all budgets.** Put a length of −log w on each arc. The proof of Theorem 4 in [Boyd (1988)](https://repository.rice.edu/bitstreams/2ab8736e-df25-4a64-8352-059f37189840/download) compares the ordered path lengths individually. Exponentiating their negatives reverses those inequalities. Any k arcs reach at most k new outcomes, and the first k settled parent arcs attain the k largest products. This is a specialization of the greedy argument. See also [Szeszlér, Theorem 16](https://doi.org/10.1007/s10107-019-01427-7).
-- **The original cutoff audit.** In log coordinates the potential of Theorem 5 caps distances at −log c. Compare [Orlin and Ahuja, Section 3.2](https://doi.org/10.1007/BF01586040) and [certifying shortest paths](https://doi.org/10.1016/j.cosrev.2010.09.009). Summing the largest k−1 nonroot entries and adding the root gives the bound S−c.
-- **Why the deletion order matters.** Random deletion used 43,168 citations versus 31,671 for the solver. Deleting from the same full tree in reverse settlement order reproduced the minimum length on all 1,780 successful queries. The 26.6% reduction applies only to the randomized baseline. It gives no evidence of a speed advantage.
+| Result | What changes |
+| --- | --- |
+| Theorem 2 | On every genuinely minimum submission, the evidence forces a unique least set of rows. A single auditor reads exactly that set. |
+| Theorem 3 | For a monotone decision on independent ordered coordinates, one-sided exact optimality fails precisely when two coordinates can realize AND at their extremes with all others fixed. |
+| Theorem 4 | With at least four ordinary vertices and independent, strictly positive, attainable caps on hidden arcs, universal optimality for all public graphs and monotone label predicates is equivalent to factoring the caps into source and destination factors bounded by one. The converse for shortest proofs uses one protected extra outcome. |
+| Theorem 5 | If duplicate ordered pairs are prohibited, the original auditor reads at most one extra row. The paper gives a sharp size condition for exactness. |
+| Theorem 6 | To reject a longer proof of size k, even a single hidden shortcut can force k−1 probes. |
 
-## A separate question about verifying length
+The proofs are in mathematical prose. The study is AI-assisted and has not undergone peer review or formal verification. We have not established priority. In particular, the graph search, path normalization, optimistic stopping bound, matrix identities, and OR lower bound have precedents. Section 13 discusses the closest sources. The strongest candidates for further review are the exact one-sided characterization and the link to bounded rank-one completion.
 
-[Appendix A's auditor](row-audit.mjs) checks an arbitrary submitted tree, including a shortest tree with a weaker bound than the best one at its budget. The auditor gets authentic comparisons up front. A query reveals all comparisons with a particular source. Until that list is read, it may contain arbitrary additional arcs, including parallel arcs of weight one. The auditor has no degree information, reverse index, or edge count.
+## Run an audit
 
-To rule out k−1 citations, give every remaining slot the best product still available. If that optimistic total falls short, stop. For every row opened on acceptance, one could otherwise add unit arcs there to produce a shorter proof while preserving every observation. This establishes necessity **for accepting a genuinely minimum tree in this access model**. It leaves open the costs of rejection, individual edge access, and computation.
+From a Node ES module at the repository root, use the following example.
 
-Related ideas include [threshold aggregation](https://doi.org/10.1016/S0022-0000(03)00026-6) and [instance-optimal shortest-path search](https://doi.org/10.1137/1.9781611978315.16). [Požar, Section 3](https://arxiv.org/abs/2608.26952) illustrates why observability matters. We have not established priority for this precise characterization.
+```js
+import { auditLength } from './research/probability/row-audit.mjs';
 
-In the same 1,780 synthetic cases, the original checker read 17,513 outgoing lists. Giving it the elementary size check first reduces this to 17,042. The length auditor read 15,897 (6.7% fewer), saving reads in 234 cases. Both can settle 1,230 with no additional list reads using size alone. The graph generator's fixed degrees are hidden from the auditor. These are access counts. The separate timing experiment does not measure this auditor.
+const certificate = [[0, 1, 45, 100], [0, 2, 40, 100], [0, 3, 30, 100]];
+const rows = [certificate, [], [], []];
+const query = { n: 4, threshold: [1, 2], strict: true, certificate };
+console.log(auditLength({ ...query, readRow: u => rows[u] }));
+// { minimum: true, rows: [0] }
+```
+
+Each tuple [u,v,a,b] states p(v) ≥ (a/b) p(u). A reliable reader supplies all outgoing tuples on request. The result lists attempted probes. The reference implementation rejects malformed input and failed reads, so a false result alone is insufficient evidence of a shortcut when the reader can fail. Its exact read guarantee concerns valid inputs on acceptance in the unit-cap model. The capped and simple-graph variants have separate analysis and tests.
+
+## Evidence and limits
+
+- On 569,888 audits with independently evaluated shortcuts, verdicts matched and every accepted read set was both sufficient and necessary.
+- Independent decision-tree search agreed with the two-coordinate criterion on 233,996 monotone functions across three finite products. Of those, 13,130 admitted an exact tree on all false inputs.
+- Of 4,096 four-vertex cap tables with entries 1/2 or 1, exactly 34 admitted the required factorization. The other 4,062 yielded explicit probability counterexamples with a protected leaf.
+- On 1,780 successful queries from the original synthetic workload, the auditor read 15,897 rows versus 16,618 for checking the preceding prefix with the same free size test. That saves 4.34% of probes. The controls verify stronger label properties on search prefixes. Read counts do not measure speed.
+
+The existing interactive example uses the solver and its original sufficient checker. The length-only algorithm is a separate research implementation. All three assume exact ratios, a known finite outcome set, and a single target.
 
 ## Try the example
 
@@ -77,20 +97,29 @@ Keep a receipt with its ordered input and query. Indices refer to that specific 
 
 ## Reproduce the experiments
 
-The commands below run from the repository root with Node 24. No network access, test data downloads, or third-party packages are needed for the solver or evaluation.
+Run these from the repository root with Node 24. The scripts use no network requests or third-party packages.
 
 ```sh
-node --test test/probability.test.mjs test/probability-exhaustive.test.mjs test/probability-audit.test.mjs
+node --test test/probability*.test.mjs
+node research/probability/stress-audit.mjs
+node research/probability/check-completions.mjs
+node research/probability/check-decisions.mjs
+node research/probability/check-caps.mjs
+node research/probability/check-stars.mjs
 node research/probability/evaluate.mjs --check
-node research/probability/latency.mjs
 ```
 
-- [oracle.mjs](oracle.mjs) enumerates simple paths and solves each edge budget by reusing exact optima over all one-edge deletions. It also checks both probability endpoints against a vertex enumeration on three outcomes. Subset-pair counts are combinatorial coverage. The oracle reuses subproblems.
-- [probability-audit.test.mjs](../../test/probability-audit.test.mjs) enumerates subsets of rows on small examples. It fills unread rows with all unit arcs, then tests shorter proofs directly. The separate controls in [results.json](results.json) record the ordered deletion and row experiments.
-- [evaluate.mjs](evaluate.mjs) checks Tables 1–3 against [results.json](results.json). Without `--check` it regenerates that file. The shared-prefix scan count uses the 1/32 rows, including failures. In the JSON, “unresolved” means the upper solver could not prove the claim. Some of those cases are disproved by the lower endpoint.
-- [latency.mjs](latency.mjs) prints fresh timing samples. [timing.json](timing.json) records the unrounded run used for Table 4. Timings depend on hardware, JIT compilation, and system load. The fixed-query endpoint baseline returns a Boolean only.
-- [public/probability.js](../../public/probability.js) contains the solver and replay logic. The full project tests also cover every preset of the interactive example.
+| Paper section | Independent check |
+| --- | --- |
+| 8 and 9 | [Boundary tests](../../test/probability-boundaries.test.mjs) cover the simple-graph size threshold and late discovery of a one-row shortcut. [Audit tests](../../test/probability-audit.test.mjs) enumerate all row subsets on small examples. |
+| 10.1 | [Direct two-edge oracle](stress-audit.mjs) checks every three-edge tree in the stated family against all possible shorter stars and chains. |
+| 10.2 | [Graph completions](check-completions.mjs) groups inputs by identical disclosures and compares simultaneous maxima and minima. |
+| 11.1 | [Decision-tree search](check-decisions.mjs) computes minimum certificate sizes independently and checks if one adaptive tree meets all budgets. |
+| 11.2 | [Cap checks](check-caps.mjs) compare factorability to two-row changes in total mass. [Star checks](check-stars.mjs) enumerate all shorter subsets on 16,248 actual corner graphs. |
+| 12 | [Evaluation](evaluate.mjs) reproduces the controls and [recorded results](results.json). Run without `--check` to regenerate. |
+
+The [original solver oracle](oracle.mjs) covers 4,082,712 boundary queries. The [latency script](latency.mjs) and [timing samples](timing.json) cover the earlier solver study. They do not benchmark this paper's independent auditor.
 
 ## Manuscript
 
-The paper is a single LaTeX source with an inline bibliography. Run `pdflatex Minimum-Comparison-Certificates.tex` twice from this directory with a standard TeX installation to resolve citations. The supplied review PDF was typeset separately from the same manuscript. Pagination can differ.
+Run `pdflatex Minimum-Comparison-Certificates.tex` twice from this directory to resolve references with a standard TeX installation. The review PDF was typeset separately from the same manuscript. Pagination can differ. The [previous version](https://github.com/ZebAnderson/lemmas/tree/846f09b97bd21ea9c754552088c5c730187b6fb4/research/probability) preserves the original solver study and its timing tables.

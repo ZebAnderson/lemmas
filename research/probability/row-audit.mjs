@@ -62,12 +62,14 @@ export function auditLength(input) {
     // we also reject any observed row that contradicts an authenticated fact.
     const witness = new Map([[0, one]]);
     const citations = new Map();
-    let mass = one;
+    let mass = one,
+      least = one;
     for (const edge of certificate) {
       if (proves(mass)) return reject; // A proper prefix already suffices.
       const { u, v, weight, key } = parseEdge(n, edge);
       if (!witness.has(u) || witness.has(v)) return reject;
       const label = product(witness.get(u), weight);
+      if (larger(least, label)) least = label;
       witness.set(v, label);
       mass = sum(mass, label);
       if (!citations.has(u)) citations.set(u, new Set());
@@ -75,6 +77,12 @@ export function auditLength(input) {
     }
     if (!proves(mass)) return reject;
     if (certificate.length <= 1) return accept;
+    // The deepest minimum-label vertex is a leaf. Removing it realizes
+    // the best mass at k-1 on the trusted tree, regardless of citation order.
+    // Reject every shortcut already visible for free before opening any row.
+    const [m, d] = mass,
+      [l, e] = least;
+    if (proves([m * e - l * d, d * e])) return reject;
 
     // Could j = k-1 facts suffice? The citation order need not be a search
     // prefix. Independently explore the full graph from the target.

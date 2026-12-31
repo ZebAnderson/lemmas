@@ -89,7 +89,36 @@
       "fewerRows": 492,
       "zeroRows": 1230,
       "cutoffRowsWithSizeCheck": 17042,
-      "fewerAfterSizeCheck": 234
+      "fewerAfterSizeCheck": 234,
+      "precedingRows": 16618,
+      "fewerThanPreceding": 161,
+      "sharedRows": 15446,
+      "perThreshold": {
+        "2": {
+          "cases": 768,
+          "zero": 673,
+          "cutoff": 214,
+          "preceding": 153,
+          "length": 121,
+          "improved": 24
+        },
+        "8": {
+          "cases": 701,
+          "zero": 338,
+          "cutoff": 6308,
+          "preceding": 6055,
+          "length": 5563,
+          "improved": 114
+        },
+        "32": {
+          "cases": 311,
+          "zero": 219,
+          "cutoff": 10520,
+          "preceding": 10410,
+          "length": 10213,
+          "improved": 23
+        }
+      }
     },
     "groups": [
       {
